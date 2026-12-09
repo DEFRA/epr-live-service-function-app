@@ -20,4 +20,21 @@ public class HtmlTableFormatterTests
 
         response.ReadBodyAsString().Should().Contain("Joe");
     }
+
+    [TestMethod]
+    public void ToHtmlTable_WithMoreThanScribanDefaultLoopLimit_ShouldRenderAllRows()
+    {
+        const int rowCount = 1500;
+        var rows = Enumerable.Range(1, rowCount).Select(i =>
+        {
+            dynamic row = new ExpandoObject();
+            row.Id = i;
+            return (object)row;
+        });
+
+        var html = HtmlTableFormatter.ToHtmlTable(rows);
+
+        html.Should().Contain($">{rowCount}</td>");
+        html.Split("<tr>").Length.Should().Be(rowCount + 2);
+    }
 }

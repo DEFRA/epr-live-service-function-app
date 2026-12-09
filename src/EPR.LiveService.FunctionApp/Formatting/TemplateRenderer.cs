@@ -23,7 +23,11 @@ public static class TemplateRenderer
         var context = new TemplateContext
         {
             MemberRenamer = StandardMemberRenamer.Default,
-            TemplateLoader = Loader
+            TemplateLoader = Loader,
+            // Templates are embedded and trusted; row counts are bounded by
+            // QueryResultLimit, so Scriban's default 1000-iteration guard is
+            // disabled rather than duplicated.
+            LoopLimit = 0
         };
 
         context.PushGlobal(scriptObject);
