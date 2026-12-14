@@ -30,19 +30,22 @@ public static class QueryFormPage
                 param.Name,
                 param.Label,
                 param.Required,
+                param.OptionsDependOn,
                 IsSelect = param.Type == "select",
+                IsMultiselect = param.Type == "multiselect",
                 InputType = param.Type switch
                 {
                     "number" => "number",
                     "date" => "date",
                     _ => "text"
                 },
-                Options = param.Type == "select"
+                Options = param.Type is "select" or "multiselect"
                     ? param.Options?.Select((option, index) => new
                     {
                         option.Value,
                         option.Label,
-                        Checked = index == 0
+                        ShowForJson = option.ShowFor is null ? null : JsonSerializer.Serialize(option.ShowFor),
+                        Checked = param.Type == "multiselect" || index == 0
                     }).ToArray()
                     : null
             }).ToArray(),

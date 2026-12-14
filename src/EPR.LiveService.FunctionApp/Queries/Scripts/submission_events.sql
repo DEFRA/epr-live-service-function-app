@@ -3,6 +3,7 @@ SELECT
   subEv.[type] AS Type,
   subEv.Decision,
   subEv.Comments,
+  subEv.FileId,
   SubmissionDate AS SubmissionDate,
   subEv.Created AS Timestamp,
   sub.SubmissionId,
@@ -17,5 +18,6 @@ FROM rpd.Organisations org
 WHERE 
   org.ReferenceNumber = @ReferenceNumber
   and sub.SubmissionPeriod LIKE '%' + @SubmissionYear
-  and sub.SubmissionType ='Registration'
-ORDER BY subEv.Created DESC
+  and sub.SubmissionType = @SubmissionType
+  and subEv.[type] IN @EventTypes -- expanded to a parameter list by Dapper
+ORDER BY sub.SubmissionPeriod, subEv.Created DESC

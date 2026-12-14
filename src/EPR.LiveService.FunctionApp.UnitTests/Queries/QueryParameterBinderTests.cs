@@ -79,6 +79,33 @@ public class QueryParameterBinderTests
     }
 
     [TestMethod]
+    public void Build_WithMultiselectParameter_ShouldBindEverySelectedValue()
+    {
+        var definition = new QueryDefinition
+        {
+            Parameters = [new QueryParameterDefinition { Name = "EventTypes", Type = "multiselect" }]
+        };
+        var query = new NameValueCollection { { "EventTypes", "Submitted" }, { "EventTypes", "RegulatorPoMDecision" } };
+
+        var parameters = QueryParameterBinder.Build(definition, query);
+
+        parameters.Get<string[]>("EventTypes").Should().Equal("Submitted", "RegulatorPoMDecision");
+    }
+
+    [TestMethod]
+    public void Build_WithNothingSelectedForRequiredMultiselect_ShouldThrowArgumentException()
+    {
+        var definition = new QueryDefinition
+        {
+            Parameters = [new QueryParameterDefinition { Name = "EventTypes", Type = "multiselect", Required = true }]
+        };
+
+        var act = () => QueryParameterBinder.Build(definition, new NameValueCollection());
+
+        act.Should().Throw<ArgumentException>().WithMessage("*EventTypes*");
+    }
+
+    [TestMethod]
     public void Build_WithInvalidNumberParameter_ShouldThrowArgumentExceptionNamingTheParameterAndValue()
     {
         var definition = new QueryDefinition

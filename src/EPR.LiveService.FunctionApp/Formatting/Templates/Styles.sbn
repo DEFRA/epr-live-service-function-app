@@ -126,6 +126,10 @@ legend {
     margin-top: 0.4rem;
 }
 
+.radio-option[hidden] {
+    display: none;
+}
+
 .radio-option input {
     width: auto;
     margin: 0;
@@ -140,6 +144,11 @@ legend {
 button {
     margin-top: 1.25rem;
     padding: 0.5rem 1.2rem;
+}
+
+.multiselect-toggle {
+    margin: 0 0.25rem 0.25rem 0;
+    padding: 0.25rem 0.6rem;
 }
 
 textarea {

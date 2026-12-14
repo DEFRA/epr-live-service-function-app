@@ -12,6 +12,12 @@ public static class QueryParameterBinder
 
         foreach (var paramDef in definition.Parameters)
         {
+            if (paramDef.Type == "multiselect")
+            {
+                parameters.Add(paramDef.Name, GetSelectedValues(paramDef, query));
+                continue;
+            }
+
             var raw = query.Get(paramDef.Name);
 
             if (string.IsNullOrEmpty(raw))
@@ -45,5 +51,21 @@ public static class QueryParameterBinder
         }
 
         return parameters;
+    }
+
+    // Each ticked checkbox arrives as its own name=value pair. Bound as an array,
+    // which Dapper expands when the script uses "IN @Name" (no parentheses).
+    private static string[] GetSelectedValues(QueryParameterDefinition paramDef, NameValueCollection query)
+    {
+        var values = (query.GetValues(paramDef.Name) ?? [])
+            .Where(value => !string.IsNullOrEmpty(value))
+            .ToArray();
+
+        if (values.Length == 0 && paramDef.Required)
+        {
+            throw new ArgumentException($"Select at least one option for '{paramDef.Name}'");
+        }
+
+        return values;
     }
 }
