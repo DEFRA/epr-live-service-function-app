@@ -27,6 +27,18 @@
             </label>
             {{ end }}
         </fieldset>
+        {{ else if parameter.is_multiselect }}
+        <fieldset data-multiselect{{ if parameter.required }} data-required{{ end }}{{ if parameter.options_depend_on }} data-depends-on="{{ parameter.options_depend_on | html.escape }}"{{ end }}>
+            <legend>{{ parameter.label | html.escape }}</legend>
+            <button type="button" class="multiselect-toggle" data-check="true">Select all</button>
+            <button type="button" class="multiselect-toggle" data-check="false">Clear all</button>
+            {{ for option in parameter.options }}
+            <label class="radio-option"{{ if option.show_for_json }} data-show-for="{{ option.show_for_json | html.escape }}"{{ end }}>
+                <input type="checkbox" name="{{ parameter.name | html.escape }}" value="{{ option.value | html.escape }}"{{ if option.checked }} checked{{ end }} />
+                {{ option.label | html.escape }}
+            </label>
+            {{ end }}
+        </fieldset>
         {{ else }}
         <label for="{{ parameter.name | html.escape }}">{{ parameter.label | html.escape }}</label>
         <input type="{{ parameter.input_type | html.escape }}" id="{{ parameter.name | html.escape }}" name="{{ parameter.name | html.escape }}"{{ if parameter.required }} required{{ end }} />
@@ -55,6 +67,43 @@
 
     <script>
         const queryId = {{ query_id_json }};
+
+        document.querySelectorAll('[data-multiselect]').forEach((group) => {
+            const boxes = Array.from(group.querySelectorAll('input[type="checkbox"]'));
+
+            // HTML has no "at least one" rule for checkboxes, so block submission ourselves.
+            const validate = () => {
+                const offered = boxes.filter(box => !box.disabled);
+                const invalid = 'required' in group.dataset && !offered.some(box => box.checked);
+                boxes.forEach(box => box.setCustomValidity(''));
+                if (invalid && offered.length) offered[0].setCustomValidity('Select at least one option.');
+            };
+
+            // Disabled checkboxes are left out of the submitted form data.
+            const controls = group.dataset.dependsOn
+                ? Array.from(document.getElementsByName(group.dataset.dependsOn))
+                : [];
+            const updateOffered = () => {
+                const chosen = controls.find(control => control.checked)?.value;
+                group.querySelectorAll('[data-show-for]').forEach((label) => {
+                    const offered = JSON.parse(label.dataset.showFor).includes(chosen);
+                    label.hidden = !offered;
+                    label.querySelector('input').disabled = !offered;
+                });
+                validate();
+            };
+            controls.forEach(control => control.addEventListener('change', updateOffered));
+
+            group.addEventListener('change', validate);
+            group.querySelectorAll('.multiselect-toggle').forEach((button) => {
+                button.addEventListener('click', () => {
+                    boxes.filter(box => !box.disabled)
+                        .forEach((box) => { box.checked = button.dataset.check === 'true'; });
+                    validate();
+                });
+            });
+            updateOffered();
+        });
 
         document.getElementById('query-form').addEventListener('submit', async (e) => {
             e.preventDefault();

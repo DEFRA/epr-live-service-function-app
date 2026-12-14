@@ -225,6 +225,17 @@ public class TemplateRenderingTests
     }
     
     [TestMethod]
+    public void QueryFormPage_WithMultiselectParameter_ShouldRenderEveryOptionAsACheckedCheckbox()
+    {
+        var html = QueryFormPage.Build(new QueryRegistry().Get("submission_events"));
+
+        html.Should().Contain("<legend>Event types</legend>");
+        html.Should().Contain("type=\"checkbox\" name=\"EventTypes\" value=\"Submitted\" checked");
+        html.Should().Contain("type=\"checkbox\" name=\"EventTypes\" value=\"RegulatorPoMDecision\" checked");
+        html.Should().Contain("<fieldset data-multiselect data-required data-depends-on=\"SubmissionType\">");
+    }
+
+    [TestMethod]
     public void QueryFormPage_WithDateParameter_ShouldRenderDateInput()
     {
         var definition = new QueryDefinition

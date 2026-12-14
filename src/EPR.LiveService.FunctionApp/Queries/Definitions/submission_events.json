@@ -1,0 +1,46 @@
+{
+  "id": "submission_events",
+  "displayName": "Submission Events",
+  "description": "Returns registration or packaging submission events for a given Organisation Reference Number and year, grouped by submission period",
+  "target": "synapse",
+  "parameters": [
+    { "name": "ReferenceNumber", "label": "Reference Number", "type": "text", "required": true },
+    { "name": "SubmissionYear", "label": "Submission year (e.g. 2026)", "type": "text", "required": true },
+    {
+      "name": "SubmissionType",
+      "label": "Submission type",
+      "type": "select",
+      "required": true,
+      "options": [
+        { "value": "Registration", "label": "Registration" },
+        { "value": "Producer", "label": "Packaging" }
+      ]
+    },
+    {
+      "name": "EventTypes",
+      "label": "Event types",
+      "type": "multiselect",
+      "required": true,
+      "optionsDependOn": "SubmissionType",
+      "options": [
+        { "value": "Submitted", "label": "Submitted" },
+        { "value": "RegistrationApplicationSubmitted", "label": "RegistrationApplicationSubmitted", "showFor": ["Registration"] },
+        { "value": "RegulatorRegistrationDecision", "label": "RegulatorRegistrationDecision", "showFor": ["Registration"] },
+        { "value": "RegistrationFeePayment", "label": "RegistrationFeePayment", "showFor": ["Registration"] },
+        { "value": "RegulatorPoMDecision", "label": "RegulatorPoMDecision", "showFor": ["Producer"] },
+        { "value": "PackagingResubmissionReferenceNumberCreated", "label": "PackagingResubmissionReferenceNumberCreated", "showFor": ["Producer"] },
+        { "value": "PackagingResubmissionFeeViewed", "label": "PackagingResubmissionFeeViewed", "showFor": ["Producer"] },
+        { "value": "PackagingDataResubmissionFeePayment", "label": "PackagingDataResubmissionFeePayment", "showFor": ["Producer"] },
+        { "value": "PackagingResubmissionApplicationSubmitted", "label": "PackagingResubmissionApplicationSubmitted", "showFor": ["Producer"] },
+        { "value": "AntivirusCheck", "label": "AntivirusCheck" },
+        { "value": "AntivirusResult", "label": "AntivirusResult" },
+        { "value": "CheckSplitter", "label": "CheckSplitter", "showFor": ["Producer"] },
+        { "value": "ProducerValidation", "label": "ProducerValidation", "showFor": ["Producer"] },
+        { "value": "Registration", "label": "Registration", "showFor": ["Registration"] },
+        { "value": "BrandValidation", "label": "BrandValidation", "showFor": ["Registration"] },
+        { "value": "PartnerValidation", "label": "PartnerValidation", "showFor": ["Registration"] },
+        { "value": "FileDownloadCheck", "label": "FileDownloadCheck" }
+      ]
+    }
+  ]
+}

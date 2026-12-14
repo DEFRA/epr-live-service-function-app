@@ -35,6 +35,7 @@ public partial class QueryRegistryValidationTests
         "number",
         "date",
         "select",
+        "multiselect",
     };
 
     private QueryRegistry _registry = null!;
@@ -121,14 +122,57 @@ public partial class QueryRegistryValidationTests
     {
         foreach (var definition in _registry.All())
         {
-            foreach (var parameter in definition.Parameters.Where(p => p.Type == "select"))
+            foreach (var parameter in definition.Parameters.Where(p => p.Type is "select" or "multiselect"))
             {
                 parameter.Options.Should().NotBeNullOrEmpty(
-                    $"query '{definition.Id}' parameter '{parameter.Name}' is type 'select' but has no options");
+                    $"query '{definition.Id}' parameter '{parameter.Name}' is type '{parameter.Type}' but has no options");
                 parameter.Options!.Count.Should().BeGreaterThanOrEqualTo(2,
                     $"query '{definition.Id}' parameter '{parameter.Name}' should offer at least two choices");
             }
         }
+    }
+
+    [TestMethod]
+    public void EveryDependentOption_ShouldReferToAValueOfItsControllingSelect()
+    {
+        foreach (var definition in _registry.All())
+        {
+            foreach (var parameter in definition.Parameters)
+            {
+                var showFor = (parameter.Options ?? []).SelectMany(o => o.ShowFor ?? []).ToList();
+                if (parameter.OptionsDependOn is null)
+                {
+                    showFor.Should().BeEmpty(
+                        $"query '{definition.Id}' parameter '{parameter.Name}' uses showFor without optionsDependOn");
+                    continue;
+                }
+
+                var controller = definition.Parameters.SingleOrDefault(
+                    p => p.Name == parameter.OptionsDependOn && p.Type == "select");
+                controller.Should().NotBeNull(
+                    $"query '{definition.Id}' parameter '{parameter.Name}' must depend on a select in the same query");
+                showFor.Should().BeSubsetOf(controller!.Options!.Select(o => o.Value));
+            }
+        }
+    }
+
+    [TestMethod]
+    public void SubmissionEvents_ShouldOfferOnlyTheEventsForEachSubmissionType()
+    {
+        var events = _registry.Get("submission_events").Parameters.Single(p => p.Name == "EventTypes");
+        string[] OfferedFor(string type) => events.Options!
+            .Where(o => o.ShowFor is null || o.ShowFor.Contains(type))
+            .Select(o => o.Value)
+            .ToArray();
+
+        string[] shared = ["Submitted", "AntivirusCheck", "AntivirusResult", "FileDownloadCheck"];
+        OfferedFor("Registration").Should().BeEquivalentTo([.. shared,
+            "RegistrationApplicationSubmitted", "RegulatorRegistrationDecision", "RegistrationFeePayment",
+            "Registration", "BrandValidation", "PartnerValidation"]);
+        OfferedFor("Producer").Should().BeEquivalentTo([.. shared,
+            "RegulatorPoMDecision", "PackagingResubmissionReferenceNumberCreated", "PackagingResubmissionFeeViewed",
+            "PackagingDataResubmissionFeePayment", "PackagingResubmissionApplicationSubmitted",
+            "CheckSplitter", "ProducerValidation"]);
     }
 
     [TestMethod]
