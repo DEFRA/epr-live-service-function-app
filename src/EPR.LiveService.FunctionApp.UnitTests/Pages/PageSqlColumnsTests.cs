@@ -1,0 +1,102 @@
+using System.Text.RegularExpressions;
+using EPR.LiveService.FunctionApp.Pages;
+using FluentAssertions;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using FindOrganisationPages = EPR.LiveService.FunctionApp.Pages.FindOrganisation;
+using FindUserPages = EPR.LiveService.FunctionApp.Pages.FindUser;
+using OrganisationPages = EPR.LiveService.FunctionApp.Pages.Organisation;
+using TimelinePages = EPR.LiveService.FunctionApp.Pages.Timeline;
+
+namespace EPR.LiveService.FunctionApp.UnitTests.Pages;
+
+/// <summary>
+/// Dapper leaves a property at its default if no column matches it, so a mistyped
+/// column would show wrong facts and no error.
+/// </summary>
+[TestClass]
+public partial class PageSqlColumnsTests
+{
+    private const string PagesNamespace = "EPR.LiveService.FunctionApp.Pages.";
+
+    private static readonly Dictionary<string, Type> RowModels = new()
+    {
+        ["FindOrganisation.Sql.accounts.organisations.sql"] = typeof(FindOrganisationPages.OrganisationMatch),
+        ["FindUser.Sql.accounts.people.sql"] = typeof(FindUserPages.PersonMatch),
+        ["Organisation.Sql.accounts.organisation.sql"] = typeof(OrganisationPages.OrganisationRow),
+        ["Organisation.Sql.accounts.people.sql"] = typeof(OrganisationPages.PersonRow),
+        ["Timeline.Sql.accounts.audit_events.sql"] = typeof(TimelinePages.AuditEventRow),
+        ["Timeline.Sql.accounts.manual_deletions.sql"] = typeof(TimelinePages.ManualDeletionRow),
+        ["Timeline.Sql.accounts.organisation.sql"] = typeof(TimelinePages.OrganisationRow),
+        ["Timeline.Sql.accounts.people.sql"] = typeof(TimelinePages.PersonRow)
+    };
+
+    [TestMethod]
+    public void EveryPageSqlFile_ShouldBeCheckedAgainstARowModel() =>
+        typeof(PageLinks).Assembly.GetManifestResourceNames()
+            .Where(name => name.StartsWith(PagesNamespace, StringComparison.Ordinal)
+                && name.EndsWith(".sql", StringComparison.Ordinal))
+            .Select(name => name[PagesNamespace.Length..])
+            .Should().BeEquivalentTo(RowModels.Keys);
+
+    [TestMethod]
+    public void EveryPageSqlFile_ShouldReturnExactlyTheColumnsInItsRowModel()
+    {
+        foreach (var (file, rowModel) in RowModels)
+        {
+            var properties = rowModel.GetProperties()
+                .Where(property => property.CanWrite)
+                .Select(property => property.Name)
+                .ToArray();
+            var results = ResultColumns(Load(file));
+
+            results.Should().NotBeEmpty(file);
+            foreach (var columns in results)
+            {
+                columns.Should().BeEquivalentTo(properties, "{0} fills {1}", file, rowModel.Name);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The column names of each SELECT that returns rows. Subqueries and CTEs are
+    /// skipped because they are inside brackets.
+    /// </summary>
+    private static string[][] ResultColumns(string sql)
+    {
+        var text = Comments().Replace(sql, string.Empty);
+        string previous;
+        do
+        {
+            previous = text;
+            text = InnermostBrackets().Replace(text, " ");
+        }
+        while (text != previous);
+
+        return ResultSelects().Matches(text)
+            .Select(select => select.Groups["columns"].Value
+                .Split(',')
+                .Select(column => LastName().Match(column.Trim()).Value)
+                .ToArray())
+            .ToArray();
+    }
+
+    private static string Load(string file)
+    {
+        using var stream = typeof(PageLinks).Assembly.GetManifestResourceStream(PagesNamespace + file)!;
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd();
+    }
+
+    [GeneratedRegex("--.*")]
+    private static partial Regex Comments();
+
+    [GeneratedRegex(@"\([^()]*\)")]
+    private static partial Regex InnermostBrackets();
+
+    [GeneratedRegex(@"\bSELECT\b(\s+TOP\b)?(?<columns>.*?)(\bFROM\b|;)", RegexOptions.Singleline)]
+    private static partial Regex ResultSelects();
+
+    // The alias if there is one, otherwise the column's own name.
+    [GeneratedRegex(@"\w+(?=\]?$)")]
+    private static partial Regex LastName();
+}

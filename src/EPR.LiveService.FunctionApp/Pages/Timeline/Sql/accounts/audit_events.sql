@@ -51,7 +51,12 @@ FROM dbo.AuditLogs al
     WHERE u.UserId = al.UserId
       -- Everyone who hasn't accepted an invitation shares this ID.
       AND al.UserId <> '00000000-0000-0000-0000-000000000000'
-    ORDER BY p.IsDeleted, p.Id
+    -- A deleted user can share a sign-in ID with a live one, if they signed up again.
+    -- Prefer whoever belongs to the organisation the event was saved against.
+    ORDER BY
+      CASE WHEN o.ExternalId = al.OrganisationId THEN 0 ELSE 1 END,
+      p.IsDeleted,
+      p.Id
   ) actor
 ORDER BY al.[Timestamp] DESC, al.Id
 OPTION (RECOMPILE);
