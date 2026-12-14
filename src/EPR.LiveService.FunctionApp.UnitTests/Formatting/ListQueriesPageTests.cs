@@ -38,4 +38,15 @@ public class ListQueriesPageTests
 
         html.Should().Contain("href=\"/api/resend-invite-email\"");
     }
+
+    [TestMethod]
+    public void Build_ShouldOpenOnTheExploreTab()
+    {
+        var html = ListQueriesPage.Build([]);
+
+        html.Should().MatchRegex("id=\"explore-tab\"[^>]*aria-selected=\"true\"")
+            .And.Contain("action=\"/api/find-organisation\"")
+            .And.MatchRegex("method=\"post\" action=\"/api/find-user\"");
+        html.Should().NotMatchRegex("id=\"definition-queries-tab\"[^>]*aria-selected=\"true\"");
+    }
 }

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{{ name | html.escape }}</title>
+    <style>
+{{ include "Styles.sbn" }}
+    </style>
+</head>
+<body class="wide">
+    <a class="back-link" href="/api/queries">&larr; Back to Explore</a>
+    <h1>{{ name | html.escape }}{{ if is_deleted }} <span class="tag">Deleted</span>{{ end }}</h1>
+
+    <dl class="summary">
+        <dt>Reference number</dt><dd>{{ reference_number | html.escape }}</dd>
+        <dt>External ID</dt><dd>{{ external_id | html.escape }}</dd>
+        <dt>Companies House number</dt>
+        <dd>{{ if companies_house_link }}{{ companies_house_number | html.escape }} (<a class="inline" href="{{ companies_house_link | html.escape }}" target="_blank" rel="noopener noreferrer">view on the register</a>){{ else }}None{{ end }}</dd>
+        <dt>Registered address</dt><dd>{{ if address == "" }}None{{ else }}{{ address | html.escape }}{{ end }}</dd>
+        <dt>Nation</dt><dd>{{ nation ?? "None" | html.escape }}</dd>
+        <dt>Type</dt><dd>{{ organisation_type ?? "None" | html.escape }}</dd>
+        <dt>Compliance scheme</dt><dd>{{ if is_compliance_scheme }}Yes{{ else }}No{{ end }}</dd>
+    </dl>
+
+    <p><a class="button-link" href="{{ timeline_link | html.escape }}">View timeline</a></p>
+
+    <h2>People</h2>
+    {{ if !has_approved_person }}
+    <p class="notice">There is no current approved person.</p>
+    {{ end }}
+    {{ if people.size == 0 }}
+    <p>No people are connected to this organisation.</p>
+    {{ else }}
+    <div class="table-scroll">
+        <table class="plain">
+            <thead>
+                <tr><th>Name</th><th>Email</th><th>Role and enrolment status</th><th>User status</th><th>Timeline</th></tr>
+            </thead>
+            <tbody>
+                {{ for person in people }}
+                <tr id="person-{{ person.external_id }}" class="{{ if person.has_left }}left{{ end }}{{ if person.is_highlighted }} highlighted{{ end }}">
+                    <td>{{ if person.name == "" }}<span class="option-hint">No name yet</span>{{ else }}{{ person.name | html.escape }}{{ end }}</td>
+                    <td>{{ person.email | html.escape }}</td>
+                    <td>
+                        {{ for role in person.roles }}
+                        <div>{{ if role.has_ended }}Was: {{ end }}{{ role.name | html.escape }} ({{ role.enrolment_status | html.escape }})</div>
+                        {{ else }}
+                        None
+                        {{ end }}
+                    </td>
+                    <td>
+                        <span class="tag">{{ person.status_name | html.escape }}</span>
+                        {{ if person.invitation_link }}<a class="inline" href="{{ person.invitation_link | html.escape }}" aria-label="Invitation for {{ person.email | html.escape }}">View or resend invitation</a>{{ end }}
+                        {{ if person.is_other }}<div class="raw-flags">{{ person.raw_flags | html.escape }}</div>{{ end }}
+                    </td>
+                    <td><a class="inline" href="{{ person.timeline_link | html.escape }}" aria-label="Timeline for {{ person.display_name | html.escape }}">View</a></td>
+                </tr>
+                {{ end }}
+            </tbody>
+        </table>
+    </div>
+    {{ end }}
+</body>
+</html>

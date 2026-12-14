@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Timeline: {{ organisation_name | html.escape }}</title>
+    <style>
+{{ include "Styles.sbn" }}
+    </style>
+</head>
+<body>
+    <a class="back-link" href="{{ organisation_link | html.escape }}">&larr; Back to {{ organisation_name | html.escape }}</a>
+    <h1>Timeline</h1>
+    <p>{{ organisation_name | html.escape }}, reference number {{ reference_number | html.escape }}. Times are in UTC.</p>
+    {{ if person_name }}
+    <p>Showing only <strong>{{ person_name | html.escape }}</strong>. <a class="inline" href="{{ everyone_link | html.escape }}">Show everyone</a></p>
+    {{ end }}
+
+    {{ for notice in notices }}
+    <p class="notice">{{ notice | html.escape }}</p>
+    {{ end }}
+
+    {{ if days.size == 0 }}
+    <p>No events found.</p>
+    {{ end }}
+
+    {{ for day in days }}
+    <h2>{{ day.date | html.escape }}</h2>
+    <ol class="timeline">
+        {{ for entry in day.entries }}
+        <li{{ if entry.ended_access }} class="ended"{{ end }}>
+            <div class="entry-title">{{ entry.title | html.escape }}</div>
+            <div class="muted">{{ entry.time | html.escape }}. By: {{ entry.actor | html.escape }}</div>
+            {{ for detail in entry.details }}
+            <div>{{ detail | html.escape }}</div>
+            {{ end }}
+            {{ if entry.audit_events.size > 0 }}
+            <details>
+                <summary>Audit rows ({{ entry.audit_events.size }})</summary>
+                {{ for audit in entry.audit_events }}
+                <h3>{{ audit.entity | html.escape }} {{ audit.operation | string.downcase | html.escape }}, internal ID {{ audit.internal_id ?? "not recorded" | html.escape }} <span class="option-hint">audit row {{ audit.id }}</span></h3>
+                {{ if audit.changes.size > 0 }}
+                <div class="table-scroll">
+                    <table class="plain">
+                        <thead><tr><th>Field</th><th>Old</th><th>New</th></tr></thead>
+                        <tbody>
+                            {{ for change in audit.changes }}
+                            <tr><td>{{ change.field | html.escape }}</td><td>{{ change.old | html.escape }}</td><td>{{ change.new | html.escape }}</td></tr>
+                            {{ end }}
+                        </tbody>
+                    </table>
+                </div>
+                {{ end }}
+                {{ end }}
+            </details>
+            {{ end }}
+        </li>
+        {{ end }}
+    </ol>
+    {{ end }}
+</body>
+</html>

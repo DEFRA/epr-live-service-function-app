@@ -1,0 +1,8 @@
+<form class="search-form" method="get" action="/api/find-organisation">
+    <label for="find-organisation">Find an organisation</label>
+    <p class="muted">6-digit reference number, Companies House number, external ID (UUID) or part of the name</p>
+    <div class="search-row">
+        <input type="text" id="find-organisation" name="q" value="{{ organisation_term | html.escape }}" autocomplete="off" required />
+        <button type="submit">Search</button>
+    </div>
+</form>

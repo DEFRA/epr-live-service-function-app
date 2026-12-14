@@ -3,6 +3,7 @@ using EPR.LiveService.FunctionApp.Configs;
 using EPR.LiveService.FunctionApp.Formatting;
 using EPR.LiveService.FunctionApp.Middleware;
 using EPR.LiveService.FunctionApp.Notifications;
+using EPR.LiveService.FunctionApp.Pages;
 using EPR.LiveService.FunctionApp.Queries;
 using EPR.LiveService.FunctionApp.Sql;
 using FacadeAccountCreation.API.Extensions;
@@ -45,6 +46,7 @@ builder.Services.Configure<Dictionary<string, SqlTargetOptions>>(
 builder.Services.AddSingleton<ISqlConnectionFactory, SqlConnectionFactory>();
 builder.Services.AddSingleton<IQueryRegistry, QueryRegistry>();
 builder.Services.AddSingleton<QueryResultLimit>();
+builder.Services.AddSingleton(typeof(IPageSql<>), typeof(PageSql<>));
 builder.Services.AddSingleton<IEmailNotificationSender, GovUkNotifyEmailSender>();
 builder.Services.AddSingleton<IQueryResultActionProvider, ResendInvitateEmailActionProvider>();
 

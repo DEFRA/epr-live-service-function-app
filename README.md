@@ -16,7 +16,7 @@ Queries/
     └── organisation_details.sql    ← the SQL itself, using @ParamName placeholders
 ```
  
-The `QueryRegistry` loads both as embedded resources at startup and validates every definition has a matching script (fails fast if not). Nothing else in the app needs to change to add a new query.
+The `QueryRegistry` loads the definitions from embedded resources at startup, and each script when its query runs. A unit test checks that every definition has a matching script. Nothing else in the app needs to change to add a new query.
  
 ### Adding a new query
  
@@ -36,11 +36,19 @@ The `QueryRegistry` loads both as embedded resources at startup and validates ev
 
 `target` must match a key configured under `SqlTargets` (see below).
 
+### Pages
+
+The **Explore** tab finds a user or an organisation, then shows an organisation's people and a timeline of who joined, who left and who did it. These are pages, not queries: each one is a C# class with its own folder of SQL files under `Pages/`. See [AGENTS.md](AGENTS.md) for the conventions and [the glossary](docs/glossary.md) for the terms.
+
 ## Routes
  
 | Route | Purpose |
 |---|---|
-| `GET /api/queries` | HTML list of all registered queries, linking to each form |
+| `GET /api/queries` | Home page: the Explore searches, and all registered queries |
+| `GET /api/find-organisation?q={term}` | Finds organisations by reference number, Companies House number, external ID or name |
+| `POST /api/find-user` | Finds people by email address or name |
+| `GET /api/organisations/{reference}?person={externalId}` | An organisation and everyone who has belonged to it. `person` is optional and highlights one person. |
+| `GET /api/organisations/{reference}/timeline?person={externalId}` | Who joined or left, when, and who did it. `person` is optional and shows only their events. |
 | `GET /api/query/{queryId}` | Auto-generated HTML form for the query's parameters |
 | `GET /api/query/{queryId}/results?{params}` | Runs the query, returns results (`?output=ascii_table` default, or `?output=csv`) |
 

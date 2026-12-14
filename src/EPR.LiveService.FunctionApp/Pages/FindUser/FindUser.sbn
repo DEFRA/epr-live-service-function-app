@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Find a user</title>
+    <style>
+{{ include "Styles.sbn" }}
+    </style>
+</head>
+<body>
+    <a class="back-link" href="/api/queries">&larr; Back to Explore</a>
+    <h1>Find a user</h1>
+{{ user_term = term }}
+{{ include "FindUserForm.sbn" }}
+    {{ if term == "" }}
+    <p class="error">Enter something to search for.</p>
+    {{ else if too_many }}
+    <p>More than {{ max_results }} people match. Try a more specific search.</p>
+    {{ else if matches.size == 0 }}
+    <p>No people match "{{ term | html.escape }}".</p>
+    {{ else }}
+    <p>{{ matches.size }} {{ if matches.size == 1 }}person{{ else }}people{{ end }} found. Someone can have more than one record, even with the same email address.</p>
+    <div class="table-scroll">
+        <table class="plain">
+            <thead>
+                <tr><th>Email</th><th>Name</th><th>Organisation</th><th>Reference number</th><th>User status</th></tr>
+            </thead>
+            <tbody>
+                {{ for match in matches }}
+                <tr{{ if match.has_left }} class="left"{{ end }}>
+                    <td>{{ if match.link }}<a href="{{ match.link | html.escape }}">{{ match.email | html.escape }}</a>{{ else }}{{ match.email | html.escape }}{{ end }}</td>
+                    <td>{{ match.name | html.escape }}</td>
+                    <td>{{ match.organisation_name | html.escape }}</td>
+                    <td>{{ match.reference_number | html.escape }}</td>
+                    <td><span class="tag">{{ match.status_name | html.escape }}</span></td>
+                </tr>
+                {{ end }}
+            </tbody>
+        </table>
+    </div>
+    {{ end }}
+</body>
+</html>

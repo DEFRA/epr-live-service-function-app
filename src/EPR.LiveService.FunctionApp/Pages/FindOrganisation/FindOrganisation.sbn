@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Find an organisation</title>
+    <style>
+{{ include "Styles.sbn" }}
+    </style>
+</head>
+<body>
+    <a class="back-link" href="/api/queries">&larr; Back to Explore</a>
+    <h1>Find an organisation</h1>
+{{ organisation_term = term }}
+{{ include "FindOrganisationForm.sbn" }}
+    {{ if term == "" }}
+    <p class="error">Enter something to search for.</p>
+    {{ else if too_many }}
+    <p>More than {{ max_results }} organisations match. Try a more specific search.</p>
+    {{ else if matches.size == 0 }}
+    <p>No organisations match "{{ term | html.escape }}".</p>
+    {{ else }}
+    <p>{{ matches.size }} organisation{{ if matches.size != 1 }}s{{ end }} found.</p>
+    <div class="table-scroll">
+        <table class="plain">
+            <thead>
+                <tr><th>Name</th><th>Reference number</th><th>Companies House number</th><th>Nation</th></tr>
+            </thead>
+            <tbody>
+                {{ for match in matches }}
+                <tr{{ if match.is_deleted }} class="left"{{ end }}>
+                    <td>
+                        {{ if match.link }}<a href="{{ match.link | html.escape }}">{{ match.name | html.escape }}</a>{{ else }}{{ match.name | html.escape }}{{ end }}
+                        {{ if match.is_deleted }}<span class="tag">Deleted</span>{{ end }}
+                    </td>
+                    <td>{{ match.reference_number | html.escape }}</td>
+                    <td>{{ match.companies_house_number | html.escape }}</td>
+                    <td>{{ match.nation | html.escape }}</td>
+                </tr>
+                {{ end }}
+            </tbody>
+        </table>
+    </div>
+    {{ end }}
+</body>
+</html>

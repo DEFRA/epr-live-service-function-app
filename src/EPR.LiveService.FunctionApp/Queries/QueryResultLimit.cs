@@ -22,10 +22,12 @@ public sealed class QueryResultLimit
     public string Apply(string sql) =>
         $"SET ROWCOUNT {MaxRows + 1};\n{sql}\n;SET ROWCOUNT 0;";
 
-    public List<dynamic> Read(IDataReader reader)
+    public List<dynamic> Read(IDataReader reader) => Read<dynamic>(reader);
+
+    public List<T> Read<T>(IDataReader reader)
     {
-        var rows = new List<dynamic>();
-        var parse = reader.GetRowParser<dynamic>();
+        var rows = new List<T>();
+        var parse = reader.GetRowParser<T>();
         // Also bound materialisation if a script changes ROWCOUNT itself.
         while (rows.Count <= MaxRows && reader.Read())
         {
