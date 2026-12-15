@@ -6,10 +6,8 @@ using Microsoft.Azure.Functions.Worker.Http;
 
 namespace EPR.LiveService.FunctionApp.Pages.FindUser;
 
-public sealed class FindUserPage(IPageSql<FindUserPage> sql)
+public sealed class FindUserPage(IPageSql<FindUserPage> sql, SearchLimit limit)
 {
-    public const int MaxResults = 50;
-
     // A POST keeps email addresses and names out of URLs, where they could be logged.
     [Function("FindUser")]
     [AuthorizeFunction(Roles.User, Roles.Admin)]
@@ -26,25 +24,25 @@ public sealed class FindUserPage(IPageSql<FindUserPage> sql)
         }
 
         var matches = await sql.QueryAsync<PersonMatch>(
-            "accounts", "people.sql", new { Term = term, MaxResults });
+            "accounts", "people.sql", new { Term = term, limit.MaxResults });
 
         return matches is [{ Link: { } link }]
             ? req.SeeOther(link)
             : await RenderAsync(req, term, matches, HttpStatusCode.OK);
     }
 
-    private static Task<HttpResponseData> RenderAsync(
+    private Task<HttpResponseData> RenderAsync(
         HttpRequestData req,
         string term,
         IReadOnlyList<PersonMatch> matches,
         HttpStatusCode statusCode)
     {
-        var tooMany = matches.Count > MaxResults;
+        var tooMany = matches.Count > limit.MaxResults;
         var html = TemplateRenderer.RenderPage<FindUserPage>("FindUser.sbn", new
         {
             Term = term,
             TooMany = tooMany,
-            MaxResults,
+            limit.MaxResults,
             Matches = tooMany ? [] : matches
         });
         return req.HtmlPageAsync(html, statusCode);

@@ -46,6 +46,7 @@ builder.Services.Configure<Dictionary<string, SqlTargetOptions>>(
 builder.Services.AddSingleton<ISqlConnectionFactory, SqlConnectionFactory>();
 builder.Services.AddSingleton<IQueryRegistry, QueryRegistry>();
 builder.Services.AddSingleton<QueryResultLimit>();
+builder.Services.AddSingleton<SearchLimit>();
 builder.Services.AddSingleton(typeof(IPageSql<>), typeof(PageSql<>));
 builder.Services.AddSingleton<IEmailNotificationSender, GovUkNotifyEmailSender>();
 builder.Services.AddSingleton<IQueryResultActionProvider, ResendInvitateEmailActionProvider>();
@@ -60,8 +61,9 @@ builder.Services.AddKeyedSingleton<IQueryResultFormatter, ListFormatter>(QueryOu
 
 var app = builder.Build();
 _ = app.Services.GetRequiredService<IQueryRegistry>();
-// Validate the configured row limit before accepting requests.
+// Validate the configured limits before accepting requests.
 _ = app.Services.GetRequiredService<QueryResultLimit>();
+_ = app.Services.GetRequiredService<SearchLimit>();
 
 // Fail fast at startup if a QueryOutputFormat is missing its keyed registration
 // above, rather than only discovering the gap on the first request for that

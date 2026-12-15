@@ -14,6 +14,16 @@ integer between `1` and `2147483646`, leaving room for one overflow-detection ro
 Queries exceeding the configured limit return HTTP 400 with a request to narrow
 the search, without returning partial results.
 
+## Search limit
+
+Set `Search__MaxResults` to control how many matches **Find a user** and
+**Find an organisation** list before asking for a narrower search. The default is
+`50` when omitted. A higher value is useful in test environments, where many
+accounts share an email address with a different `+suffix`.
+
+The value must be at least `1` and less than `QueryResults__MaxRows`, otherwise the
+app fails to start. It is set and read in the same way as `QueryResults__MaxRows`.
+
 ## GOV.UK Notify configuration
 
 The **Re-send Invitation Email** feature uses

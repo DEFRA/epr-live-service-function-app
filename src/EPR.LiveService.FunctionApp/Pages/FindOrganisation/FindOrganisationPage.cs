@@ -5,10 +5,8 @@ using Microsoft.Azure.Functions.Worker.Http;
 
 namespace EPR.LiveService.FunctionApp.Pages.FindOrganisation;
 
-public sealed class FindOrganisationPage(IPageSql<FindOrganisationPage> sql)
+public sealed class FindOrganisationPage(IPageSql<FindOrganisationPage> sql, SearchLimit limit)
 {
-    public const int MaxResults = 50;
-
     [Function("FindOrganisation")]
     [AuthorizeFunction(Roles.User, Roles.Admin)]
     public async Task<HttpResponseData> Run(
@@ -21,25 +19,25 @@ public sealed class FindOrganisationPage(IPageSql<FindOrganisationPage> sql)
         }
 
         var matches = await sql.QueryAsync<OrganisationMatch>(
-            "accounts", "organisations.sql", new { Term = term, MaxResults });
+            "accounts", "organisations.sql", new { Term = term, limit.MaxResults });
 
         return matches is [{ Link: { } link }]
             ? req.SeeOther(link)
             : await RenderAsync(req, term, matches, HttpStatusCode.OK);
     }
 
-    private static Task<HttpResponseData> RenderAsync(
+    private Task<HttpResponseData> RenderAsync(
         HttpRequestData req,
         string term,
         IReadOnlyList<OrganisationMatch> matches,
         HttpStatusCode statusCode)
     {
-        var tooMany = matches.Count > MaxResults;
+        var tooMany = matches.Count > limit.MaxResults;
         var html = TemplateRenderer.RenderPage<FindOrganisationPage>("FindOrganisation.sbn", new
         {
             Term = term,
             TooMany = tooMany,
-            MaxResults,
+            limit.MaxResults,
             Matches = tooMany ? [] : matches
         });
         return req.HtmlPageAsync(html, statusCode);
