@@ -1,8 +1,12 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace EPR.LiveService.FunctionApp.Pages;
 
 /// <summary>
 /// Runs the SQL files in a page's own folder.
 /// </summary>
+[SuppressMessage("Major Code Smell", "S2326:Unused type parameters should be removed",
+    Justification = "TPage picks which page folder the SQL is loaded from.")]
 public interface IPageSql<TPage>
 {
     /// <summary>
