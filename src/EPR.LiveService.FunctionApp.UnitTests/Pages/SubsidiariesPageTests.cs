@@ -98,6 +98,15 @@ public class SubsidiariesPageTests
             .AddedBy.Should().Be("Jo Example (Scheme Ltd, a compliance scheme operator; Other Ltd)");
 
     [TestMethod]
+    public void Build_WithOrganisationsTheyLeft_ShouldLabelThemAndListThemLast() =>
+        Build(
+            Subsidiary("A", addedBy: SignInId),
+            User("Old Scheme Ltd", isOperator: true, isPast: true),
+            User("Rejoined Ltd", isPast: true),
+            User("Rejoined Ltd"))
+            .AddedBy.Should().Be("Jo Example (Rejoined Ltd; Old Scheme Ltd, a compliance scheme operator (past))");
+
+    [TestMethod]
     public void Build_WithNoAuditRow_ShouldNotGuessWhoAddedIt()
     {
         var subsidiary = Build(Subsidiary("A", ended: true), User("Parent Ltd"));
@@ -109,7 +118,7 @@ public class SubsidiariesPageTests
 
     [TestMethod]
     public void Build_WithAnUnknownUser_ShouldShowTheirId() =>
-        Build(Subsidiary("A", addedBy: SignInId)).AddedBy.Should().Be($"Unknown user {SignInId}");
+        Build(Subsidiary("A", addedBy: SignInId)).AddedBy.Should().Be($"Unknown user, sign-in ID {SignInId}");
 
     private static SubsidiaryViewModel Build(SubsidiaryRow row, params UserRow[] users) =>
         SubsidiaryViewModel.Build(row, users);
@@ -139,7 +148,7 @@ public class SubsidiariesPageTests
         LastChangedByUserId = UserId
     };
 
-    private static UserRow User(string organisation, bool isOperator = false) => new()
+    private static UserRow User(string organisation, bool isOperator = false, bool isPast = false) => new()
     {
         UserId = UserId,
         SignInId = SignInId,
@@ -147,6 +156,7 @@ public class SubsidiariesPageTests
         LastName = "Example",
         Email = "jo@example.com",
         OrganisationName = organisation,
-        IsOperator = isOperator
+        IsOperator = isOperator,
+        IsPast = isPast
     };
 }

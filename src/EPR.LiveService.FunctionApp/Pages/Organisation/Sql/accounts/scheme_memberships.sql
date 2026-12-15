@@ -13,14 +13,18 @@ SELECT
   m.Id AS MemberId,
   m.Name AS MemberName,
   m.ReferenceNumber AS MemberReferenceNumber,
+  m.IsDeleted AS MemberIsDeleted,
   cs.Name AS SchemeName,
+  cs.IsDeleted AS SchemeIsDeleted,
   op.Name AS OperatorName,
   op.ReferenceNumber AS OperatorReferenceNumber,
+  op.IsDeleted AS OperatorIsDeleted,
   ss.CreatedOn AS JoinedOn,
   CASE
     WHEN ss.IsDeleted = 1 THEN ss.LastUpdatedOn
     WHEN oc.IsDeleted = 1 THEN oc.LastUpdatedOn
   END AS EndedOn,
+  rep.LeftOn AS LeftParentOn,
   removal.Reason AS RemovalReason,
   removal.Details AS RemovalDetails
 FROM Reporters rep
@@ -43,4 +47,4 @@ FROM Reporters rep
   ) removal
 -- A previous parent's scheme can't matter if the parent joined it after this organisation left.
 WHERE rep.LeftOn IS NULL OR ss.CreatedOn < rep.LeftOn
-ORDER BY CASE WHEN ss.IsDeleted = 0 AND oc.IsDeleted = 0 THEN 0 ELSE 1 END, ss.CreatedOn DESC, ss.Id DESC;
+ORDER BY CASE WHEN ss.IsDeleted = 0 AND oc.IsDeleted = 0 AND rep.LeftOn IS NULL THEN 0 ELSE 1 END, ss.CreatedOn DESC, ss.Id DESC;

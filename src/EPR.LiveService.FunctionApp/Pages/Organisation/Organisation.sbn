@@ -53,8 +53,9 @@
     <ul>
         {{ for reporter in reporting.now }}
         <li>
-            {{ if reporter.parent }}Its parent, {{ if reporter.parent.link }}<a class="inline" href="{{ reporter.parent.link | html.escape }}">{{ reporter.parent.name | html.escape }}</a>{{ else }}{{ reporter.parent.name | html.escape }}{{ end }}{{ if reporter.membership }}, through {{ else }}. The parent has no current compliance scheme.{{ end }}{{ end }}
-            {{ if reporter.membership }}{{ if reporter.membership.operator_link }}<a class="inline" href="{{ reporter.membership.operator_link | html.escape }}">{{ reporter.membership.operator_name | html.escape }}</a>{{ else }}{{ reporter.membership.operator_name | html.escape }}{{ end }}, which runs {{ reporter.membership.scheme_name | html.escape }}.{{ end }}
+            {{ if reporter.parent }}Its parent, {{ if reporter.parent.link }}<a class="inline" href="{{ reporter.parent.link | html.escape }}">{{ reporter.parent.name | html.escape }}</a>{{ else }}{{ reporter.parent.name | html.escape }}{{ end }}{{ if reporter.parent.is_deleted }} <span class="tag">Deleted</span>{{ end }}{{ if reporter.membership }}, through {{ else }}. The parent has no current compliance scheme.{{ end }}{{ end }}
+            {{ if reporter.membership }}{{ if reporter.membership.operator_link }}<a class="inline" href="{{ reporter.membership.operator_link | html.escape }}">{{ reporter.membership.operator_name | html.escape }}</a>{{ else }}{{ reporter.membership.operator_name | html.escape }}{{ end }}{{ if reporter.membership.operator_is_deleted }} <span class="tag">Deleted</span>{{ end }}, which runs {{ reporter.membership.scheme_name | html.escape }}{{ if reporter.membership.scheme_is_deleted }} <span class="tag">Deleted</span>{{ end }}.{{ end }}
+            {{ if reporter.parent && reporter.parent.is_subsidiary }}This parent is also a subsidiary.{{ end }}
         </li>
         {{ end }}
     </ul>
@@ -70,12 +71,12 @@
             <tbody>
                 {{ for membership in reporting.memberships }}
                 <tr{{ if membership.to }} class="left"{{ end }}>
-                    <td>{{ if membership.parent_name }}Parent: {{ if membership.parent_link }}<a class="inline" href="{{ membership.parent_link | html.escape }}">{{ membership.parent_name | html.escape }}</a>{{ else }}{{ membership.parent_name | html.escape }}{{ end }}{{ else }}This organisation{{ end }}</td>
-                    <td>{{ membership.scheme_name | html.escape }}</td>
-                    <td>{{ if membership.operator_link }}<a class="inline" href="{{ membership.operator_link | html.escape }}">{{ membership.operator_name | html.escape }}</a>{{ else }}{{ membership.operator_name | html.escape }}{{ end }}</td>
+                    <td>{{ if membership.parent_name }}Parent: {{ if membership.parent_link }}<a class="inline" href="{{ membership.parent_link | html.escape }}">{{ membership.parent_name | html.escape }}</a>{{ else }}{{ membership.parent_name | html.escape }}{{ end }}{{ if membership.parent_is_deleted }} <span class="tag">Deleted</span>{{ end }}{{ else }}This organisation{{ end }}</td>
+                    <td>{{ membership.scheme_name | html.escape }}{{ if membership.scheme_is_deleted }} <span class="tag">Deleted</span>{{ end }}</td>
+                    <td>{{ if membership.operator_link }}<a class="inline" href="{{ membership.operator_link | html.escape }}">{{ membership.operator_name | html.escape }}</a>{{ else }}{{ membership.operator_name | html.escape }}{{ end }}{{ if membership.operator_is_deleted }} <span class="tag">Deleted</span>{{ end }}</td>
                     <td class="date">{{ membership.from | html.escape }}</td>
-                    <td class="date">{{ membership.to ?? "Current" | html.escape }}</td>
-                    <td>{{ if membership.to }}{{ membership.removal_reason | html.escape }}{{ end }}</td>
+                    <td class="date">{{ membership.to ?? "Current" | html.escape }}{{ if membership.ended_by_leaving_parent }}<div>Left this parent</div>{{ end }}</td>
+                    <td>{{ if membership.to && !membership.ended_by_leaving_parent }}{{ membership.removal_reason | html.escape }}{{ end }}</td>
                 </tr>
                 {{ end }}
             </tbody>
@@ -118,15 +119,11 @@
     {{ end }}
 
     <h2>People</h2>
-    {{ if people.size == 0 && parents.size > 0 }}
-    <p>No people are connected to this organisation. It is or was recorded as a subsidiary, and a subsidiary can be given a reference number without anyone signing up.</p>
-    {{ else if !has_approved_person }}
+    {{ if !has_approved_person && (people.size > 0 || !has_current_parent) }}
     <p class="notice">There is no current approved person.</p>
     {{ end }}
     {{ if people.size == 0 }}
-    {{ if parents.size == 0 }}
-    <p>No people are connected to this organisation.</p>
-    {{ end }}
+    <p>No people are connected to this organisation.{{ if parents.size > 0 }} It is or was recorded as a subsidiary, and a subsidiary can be given a reference number without anyone signing up.{{ end }}</p>
     {{ else }}
     <div class="table-scroll">
         <table class="plain">

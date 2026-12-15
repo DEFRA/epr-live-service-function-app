@@ -29,6 +29,8 @@ public sealed class OrganisationViewModel
         ? null
         : CompaniesHouseUrl + Uri.EscapeDataString(CompaniesHouseNumber.Trim());
 
+    public bool HasCurrentParent => Parents.Any(parent => parent.To is null);
+
     public bool HasApprovedPerson => People.Any(person => person.IsCurrentApprovedPerson);
 
     public static OrganisationViewModel Build(

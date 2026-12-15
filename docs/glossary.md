@@ -28,6 +28,7 @@ Access is a chain of records: **user → person → connection → enrolment**.
 | **Approved person** | Someone with the authority to act for the organisation. For a company, they must be named under "People" on Companies House, such as a director or company secretary. Approved and delegated people can submit on its behalf. |
 | **Delegated person** | Someone an approved person has nominated to submit on the organisation's behalf. |
 | **Admin user**, **basic user** | Both have the basic user service role. An admin user's person role is `Admin`. A basic user's is `Employee`. |
+| **Sign-in ID** | The ID a user signs in with (`Users.UserId`). The audit log records it for the acting user. A deleted user and a live one can share it. It isn't the user's internal ID. |
 | **Acting user** | Who made a change, as recorded in the audit log. |
 
 ### Enrolment status and user status

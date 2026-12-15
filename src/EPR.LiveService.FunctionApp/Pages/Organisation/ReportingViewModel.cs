@@ -46,24 +46,41 @@ public sealed record ReporterViewModel(ParentViewModel? Parent, MembershipViewMo
 public sealed record MembershipViewModel(
     string? ParentName,
     string? ParentLink,
+    bool ParentIsDeleted,
     string SchemeName,
+    bool SchemeIsDeleted,
     string OperatorName,
     string? OperatorLink,
+    bool OperatorIsDeleted,
     string From,
     string? To,
+    bool EndedByLeavingParent,
     string RemovalReason)
 {
     public static MembershipViewModel Build(int organisationId, SchemeMembershipRow row)
     {
         var isParent = row.MemberId != organisationId;
+
+        // A previous parent's membership stopped covering this organisation when it left, even
+        // if the parent is still a member.
+        DateTimeOffset? leftParentOn = row.LeftParentOn is { } left
+            ? new DateTimeOffset(DateTime.SpecifyKind(left, DateTimeKind.Utc))
+            : null;
+        var endedByLeavingParent = leftParentOn is not null && (row.EndedOn is null || row.EndedOn > leftParentOn);
+        var to = endedByLeavingParent ? leftParentOn : row.EndedOn;
+
         return new MembershipViewModel(
             isParent ? row.MemberName : null,
             isParent ? LinkTo(row.MemberReferenceNumber) : null,
+            isParent && row.MemberIsDeleted,
             row.SchemeName,
+            row.SchemeIsDeleted,
             row.OperatorName,
             LinkTo(row.OperatorReferenceNumber),
+            row.OperatorIsDeleted,
             PageDates.Format(row.JoinedOn),
-            row.EndedOn is { } ended ? PageDates.Format(ended) : null,
+            to is null ? null : PageDates.Format(to.Value),
+            endedByLeavingParent,
             RemovalReasons.Describe(row.RemovalReason, row.RemovalDetails));
     }
 

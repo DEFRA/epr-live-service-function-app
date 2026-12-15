@@ -93,6 +93,16 @@ public class OrganisationPageTests
     }
 
     [TestMethod]
+    public async Task Run_WithOnlyAPreviousParentAndNoPeople_ShouldStillWarnAboutTheApprovedPerson() =>
+        (await RunWithNoPeople(new SubsidiaryCountsRow(), new ParentRow
+        {
+            Name = "Parent Ltd",
+            RelationToDate = new DateTime(2026, 2, 3, 0, 0, 0, DateTimeKind.Utc)
+        })).Should()
+            .Contain("There is no current approved person.")
+            .And.Contain("It is or was recorded as a subsidiary");
+
+    [TestMethod]
     public async Task Run_WithNoParentAndNoPeople_ShouldStillWarnAboutTheApprovedPerson() =>
         (await RunWithNoPeople(new SubsidiaryCountsRow())).Should()
             .Contain("No parent is recorded.")

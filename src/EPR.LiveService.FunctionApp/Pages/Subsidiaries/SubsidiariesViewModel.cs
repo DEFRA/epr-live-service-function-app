@@ -63,7 +63,7 @@ public sealed class SubsidiaryViewModel
         To = row.RelationToDate is { } to ? PageDates.Format(to) : null,
         AddedBy = row.AddedBySignInId is not { } signInId || signInId == Guid.Empty
             ? NotRecorded
-            : Describe(users.Where(user => user.SignInId == signInId).ToArray()) ?? $"Unknown user {signInId}",
+            : Describe(users.Where(user => user.SignInId == signInId).ToArray()) ?? $"Unknown user, sign-in ID {signInId}",
         LastChangedBy = Describe(users.Where(user => user.UserId == row.LastChangedByUserId).ToArray())
             ?? $"Unknown user, internal ID {row.LastChangedByUserId}",
         EndReason = DescribeReason(row)
@@ -79,10 +79,12 @@ public sealed class SubsidiaryViewModel
         var name = PersonNames.FullOrEmail(rows[0].FirstName, rows[0].LastName, rows[0].Email);
         var organisations = rows
             .Where(row => row.OrganisationName is not null)
-            .Select(row => row.IsOperator == true
+            .GroupBy(row => row.IsOperator == true
                 ? $"{row.OrganisationName}, a compliance scheme operator"
                 : row.OrganisationName)
-            .Distinct()
+            .Select(group => (Name: group.Key, IsPast: group.All(row => row.IsPast)))
+            .OrderBy(organisation => organisation.IsPast)
+            .Select(organisation => organisation.IsPast ? $"{organisation.Name} (past)" : organisation.Name)
             .ToArray();
         return organisations.Length == 0 ? name : $"{name} ({string.Join("; ", organisations)})";
     }

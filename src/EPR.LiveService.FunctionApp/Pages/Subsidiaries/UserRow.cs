@@ -9,4 +9,9 @@ public sealed class UserRow
     public string? Email { get; init; }
     public string? OrganisationName { get; init; }
     public bool? IsOperator { get; init; }
+
+    /// <summary>
+    /// They no longer have access to the organisation.
+    /// </summary>
+    public bool IsPast { get; init; }
 }

@@ -11,6 +11,7 @@ public class ReportingTests
 {
     private const int ProducerId = 1;
     private const int ParentId = 2;
+    private static readonly DateTime LeftOn = new(2026, 1, 15, 0, 0, 0, DateTimeKind.Utc);
 
     [TestMethod]
     public async Task Run_ForAMemberWhoSwitchedScheme_ShouldShowTheCurrentOperatorAndTheHistory()
@@ -55,10 +56,53 @@ public class ReportingTests
     [TestMethod]
     public void Build_WithAPreviousParent_ShouldOnlyShowItInTheHistory()
     {
-        var reporting = ReportingViewModel.Build(ProducerId, [Parent(ended: true)], [Member(ParentId, "Group")]);
+        var reporting = ReportingViewModel.Build(
+            ProducerId, [Parent(ended: true)], [Member(ParentId, "Group", leftParentOn: LeftOn)]);
 
         reporting.Now.Should().BeEmpty();
         reporting.Memberships.Should().ContainSingle();
+    }
+
+    [TestMethod]
+    public async Task Run_WithAPreviousParentStillInAScheme_ShouldEndTheRowWhenTheOrganisationLeft()
+    {
+        var html = await Run([Parent(ended: true)], [Member(ParentId, "Group", leftParentOn: LeftOn)]);
+
+        html.Should().Contain("<td class=\"date\">15 January 2026<div>Left this parent</div></td>")
+            .And.NotContain("<td class=\"date\">Current</td>")
+            .And.NotContain("Not recorded");
+    }
+
+    [TestMethod]
+    [DataRow(15, "15 January 2026", true)]
+    [DataRow(40, "3 February 2026", false)]
+    public void Build_WithAPreviousParentWhoseMembershipEnded_ShouldUseTheEarlierDate(
+        int daysUntilLeaving, string to, bool endedByLeavingParent)
+    {
+        var leftOn = new DateTime(2025, 12, 31, 0, 0, 0, DateTimeKind.Utc).AddDays(daysUntilLeaving);
+
+        var membership = ReportingViewModel.Build(
+            ProducerId, [Parent(ended: true)], [Member(ParentId, "Group", ended: true, leftParentOn: leftOn)])
+            .Memberships.Single();
+
+        (membership.To, membership.EndedByLeavingParent).Should().Be((to, endedByLeavingParent));
+    }
+
+    [TestMethod]
+    public async Task Run_WithAParentThatIsAlsoASubsidiary_ShouldSaySo() =>
+        (await Run([Parent(isSubsidiary: true)], [])).Should().Contain("This parent is also a subsidiary.");
+
+    [TestMethod]
+    public async Task Run_WithDeletedRecords_ShouldTagThemInTheListAndTheHistory()
+    {
+        const string Tag = " <span class=\"tag\">Deleted</span>";
+        var html = await Run([Parent(isDeleted: true)], [Member(ParentId, "Group", isDeleted: true)]);
+
+        html.Should().Contain($"Parent Ltd</a>{Tag}, through")
+            .And.Contain($"Group Operator</a>{Tag}, which runs Group Scheme{Tag}.")
+            .And.Contain($"Parent Ltd</a>{Tag}</td>")
+            .And.Contain($"<td>Group Scheme{Tag}</td>")
+            .And.Contain($"Group Operator</a>{Tag}</td>");
     }
 
     [TestMethod]
@@ -92,24 +136,33 @@ public class ReportingTests
             TestHttpRequestData.Get("/api/organisations/100123"), "100123")).ReadBodyAsString();
     }
 
-    private static ParentRow Parent(bool ended = false) => new()
+    private static ParentRow Parent(
+        bool ended = false, bool isDeleted = false, bool isSubsidiary = false) => new()
     {
         Id = ParentId,
         Name = "Parent Ltd",
         ReferenceNumber = "100200",
-        RelationToDate = ended ? new DateTime(2026, 2, 3, 0, 0, 0, DateTimeKind.Utc) : null
+        IsDeleted = isDeleted,
+        IsSubsidiary = isSubsidiary,
+        RelationToDate = ended ? LeftOn : null
     };
 
-    private static SchemeMembershipRow Member(int id, string name, bool ended = false, string? reason = null) => new()
+    private static SchemeMembershipRow Member(
+        int id, string name, bool ended = false, string? reason = null, DateTime? leftParentOn = null,
+        bool isDeleted = false) => new()
     {
         MemberId = id,
         MemberName = "Parent Ltd",
         MemberReferenceNumber = "100200",
+        MemberIsDeleted = isDeleted,
         SchemeName = $"{name} Scheme",
+        SchemeIsDeleted = isDeleted,
         OperatorName = $"{name} Operator",
         OperatorReferenceNumber = "100900",
+        OperatorIsDeleted = isDeleted,
         JoinedOn = new DateTimeOffset(2026, 1, 2, 0, 0, 0, TimeSpan.Zero),
         EndedOn = ended ? new DateTimeOffset(2026, 2, 3, 0, 0, 0, TimeSpan.Zero) : null,
+        LeftParentOn = leftParentOn,
         RemovalReason = reason,
         RemovalDetails = reason is null ? null : "More details"
     };

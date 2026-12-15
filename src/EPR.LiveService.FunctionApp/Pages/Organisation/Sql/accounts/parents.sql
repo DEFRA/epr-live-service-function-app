@@ -4,6 +4,10 @@ SELECT
   p.Name,
   p.ReferenceNumber,
   p.IsDeleted,
+  CAST(CASE WHEN EXISTS (
+    SELECT 1 FROM dbo.OrganisationRelationships g
+    WHERE g.SecondOrganisationId = p.Id AND g.RelationToDate IS NULL
+  ) THEN 1 ELSE 0 END AS BIT) AS IsSubsidiary,
   r.RelationFromDate,
   r.RelationToDate
 FROM dbo.OrganisationRelationships r
