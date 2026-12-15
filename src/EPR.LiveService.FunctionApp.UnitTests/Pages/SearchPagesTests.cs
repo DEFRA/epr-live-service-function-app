@@ -1,10 +1,13 @@
 using System.Net;
+using EPR.LiveService.FunctionApp.Pages;
 using EPR.LiveService.FunctionApp.Pages.FindOrganisation;
 using EPR.LiveService.FunctionApp.Pages.FindUser;
+using EPR.LiveService.FunctionApp.Queries;
 using EPR.LiveService.FunctionApp.UnitTests.TestSupport.Fakes;
 using EPR.LiveService.FunctionApp.UnitTests.TestSupport.Http;
 using FluentAssertions;
 using Microsoft.Azure.Functions.Worker.Http;
+using Microsoft.Extensions.Configuration;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace EPR.LiveService.FunctionApp.UnitTests.Pages;
@@ -12,7 +15,11 @@ namespace EPR.LiveService.FunctionApp.UnitTests.Pages;
 [TestClass]
 public class SearchPagesTests
 {
+    private const int MaxResults = 3;
+
     private static readonly Guid PersonId = Guid.NewGuid();
+
+    private static readonly SearchLimit Limit = CreateLimit();
 
     [TestMethod]
     public async Task FindOrganisation_WithOneMatch_ShouldOpenIt()
@@ -54,13 +61,13 @@ public class SearchPagesTests
     [TestMethod]
     public async Task FindOrganisation_WithTooManyMatches_ShouldAskForANarrowerSearch()
     {
-        var matches = Enumerable.Range(0, FindOrganisationPage.MaxResults + 1)
+        var matches = Enumerable.Range(0, MaxResults + 1)
             .Select(i => Organisation($"Company {i}", $"{100000 + i}"))
             .ToArray();
 
         var html = (await FindOrganisation("company", matches)).ReadBodyAsString();
 
-        html.Should().Contain("More than 50 organisations match.").And.NotContain("Company 1");
+        html.Should().Contain("More than 3 organisations match.").And.NotContain("Company 1");
     }
 
     [TestMethod]
@@ -81,9 +88,9 @@ public class SearchPagesTests
     {
         var sql = new FakePageSql<FindUserPage>().Returns<PersonMatch>("people.sql");
 
-        await new FindUserPage(sql).Run(TestHttpRequestData.PostForm("/api/find-user", "q=+jo%2Btest%40example.com+"));
+        await new FindUserPage(sql, Limit).Run(TestHttpRequestData.PostForm("/api/find-user", "q=+jo%2Btest%40example.com+"));
 
-        sql.Parameters["people.sql"].Should().BeEquivalentTo(new { Term = "jo+test@example.com", MaxResults = 50 });
+        sql.Parameters["people.sql"].Should().BeEquivalentTo(new { Term = "jo+test@example.com", MaxResults });
     }
 
     [TestMethod]
@@ -105,8 +112,8 @@ public class SearchPagesTests
 
     [TestMethod]
     public async Task FindUser_WithTooManyMatches_ShouldAskForANarrowerSearch() =>
-        (await FindUser("q=jo", Enumerable.Repeat(Person("jo@example.com", 1), FindUserPage.MaxResults + 1).ToArray()))
-            .ReadBodyAsString().Should().Contain("More than 50 people match.").And.NotContain("jo@example.com");
+        (await FindUser("q=jo", Enumerable.Repeat(Person("jo@example.com", 1), MaxResults + 1).ToArray()))
+            .ReadBodyAsString().Should().Contain("More than 3 people match.").And.NotContain("jo@example.com");
 
     [TestMethod]
     public async Task FindUser_ShouldLetTheBrowserSendItsOriginWhenSearchingAgain()
@@ -125,12 +132,20 @@ public class SearchPagesTests
         (await FindUser(form)).StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
     private static Task<HttpResponseData> FindOrganisation(string term, params OrganisationMatch[] matches) =>
-        new FindOrganisationPage(new FakePageSql<FindOrganisationPage>().Returns("organisations.sql", matches))
+        new FindOrganisationPage(new FakePageSql<FindOrganisationPage>().Returns("organisations.sql", matches), Limit)
             .Run(TestHttpRequestData.Get("/api/find-organisation", new Dictionary<string, string> { ["q"] = term }));
 
     private static Task<HttpResponseData> FindUser(string form, params PersonMatch[] matches) =>
-        new FindUserPage(new FakePageSql<FindUserPage>().Returns("people.sql", matches))
+        new FindUserPage(new FakePageSql<FindUserPage>().Returns("people.sql", matches), Limit)
             .Run(TestHttpRequestData.PostForm("/api/find-user", form));
+
+    private static SearchLimit CreateLimit()
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["Search:MaxResults"] = $"{MaxResults}" })
+            .Build();
+        return new SearchLimit(configuration, new QueryResultLimit(configuration));
+    }
 
     private static string Location(HttpResponseData response) => response.Headers.GetValues("Location").Single();
 
