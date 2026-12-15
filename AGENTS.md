@@ -62,7 +62,7 @@ Use a page when you need several SQL statements, logic, or links to other pages.
 - **Put `[AuthorizeFunction]` on every HTTP function.** The middleware lets a function without it through with no role check. A unit test checks this.
 - Keep SQL in `.sql` files, not in C# strings. Pass values as parameters.
 - Keep the row limit (`QueryResultLimit`). If there are too many rows, ask for a narrower search. Don't show partial results.
-- Send `Cache-Control: no-store` and `Referrer-Policy: no-referrer` on responses that contain personal data.
+- Send `Cache-Control: no-store` and a `Referrer-Policy` on responses that contain personal data. Use `same-origin` for pages, which `HtmlPageAsync` sets, and `no-referrer` for anything else. With `no-referrer`, posting a form from the page can fail with a 403.
 - Keep names and email addresses out of URLs, where they can be logged. Use a form POST, an external ID, or the part after `#`, which isn't sent to the server.
 - Don't show invite tokens on pages. Link to the invitation details query instead.
 - Escape database values in templates with `html.escape`.

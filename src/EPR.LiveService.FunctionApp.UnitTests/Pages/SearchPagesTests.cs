@@ -109,6 +109,16 @@ public class SearchPagesTests
             .ReadBodyAsString().Should().Contain("More than 50 people match.").And.NotContain("jo@example.com");
 
     [TestMethod]
+    public async Task FindUser_ShouldLetTheBrowserSendItsOriginWhenSearchingAgain()
+    {
+        var response = await FindUser("q=nobody");
+
+        response.ReadBodyAsString().Should().Contain("method=\"post\" action=\"/api/find-user\"");
+        response.Headers.GetValues("Referrer-Policy").Should().Equal("same-origin");
+        response.Headers.GetValues("Cache-Control").Should().Equal("no-store");
+    }
+
+    [TestMethod]
     [DataRow("")]
     [DataRow("q=")]
     public async Task FindUser_WithNothingEntered_ShouldReturnBadRequest(string form) =>
