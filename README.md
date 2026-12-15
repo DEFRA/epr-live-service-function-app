@@ -38,7 +38,7 @@ The `QueryRegistry` loads the definitions from embedded resources at startup, an
 
 ### Pages
 
-The **Explore** tab finds a user or an organisation, then shows an organisation's people and a timeline of who joined, who left and who did it. These are pages, not queries: each one is a C# class with its own folder of SQL files under `Pages/`. See [AGENTS.md](AGENTS.md) for the conventions and [the glossary](docs/glossary.md) for the terms.
+The **Explore** tab finds a user or an organisation, then shows an organisation's people and a timeline of who joined, who left and who did it. It also shows who is recorded as reporting for the organisation: its compliance schemes, past and present, and its parent. You can list a parent's subsidiaries and an operator's scheme members. These are pages, not queries: each one is a C# class with its own folder of SQL files under `Pages/`. See [AGENTS.md](AGENTS.md) for the conventions and [the glossary](docs/glossary.md) for the terms.
 
 ## Routes
  
@@ -48,6 +48,8 @@ The **Explore** tab finds a user or an organisation, then shows an organisation'
 | `GET /api/find-organisation?q={term}` | Finds organisations by reference number, Companies House number, external ID or name |
 | `POST /api/find-user` | Finds people by email address or name |
 | `GET /api/organisations/{reference}?person={externalId}` | An organisation and everyone who has belonged to it. `person` is optional and highlights one person. |
+| `GET /api/organisations/{reference}/members?scheme={externalId}&q={term}` | Current and past members of the schemes an operator runs. `scheme` and `q` are optional. |
+| `GET /api/organisations/{reference}/subsidiaries?q={term}` | Current and ended subsidiaries, and who added them. `q` is optional and searches by reference number, Companies House number or name. |
 | `GET /api/organisations/{reference}/timeline?person={externalId}` | Who joined or left, when, and who did it. `person` is optional and shows only their events. |
 | `GET /api/query/{queryId}` | Auto-generated HTML form for the query's parameters |
 | `GET /api/query/{queryId}/results?{params}` | Runs the query, returns results (`?output=ascii_table` default, or `?output=csv`) |

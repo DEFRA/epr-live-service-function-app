@@ -79,9 +79,12 @@ These are different things.
 | **Direct producer** | A producer that isn't in a compliance scheme. |
 | **Indirect producer** | A producer in a compliance scheme, either itself or through its parent. |
 | **Compliance scheme** | A scheme that acts for its member producers (`ComplianceSchemes`). |
-| **Operator** | The organisation that runs one or more compliance schemes, such as one for each nation. The only link from an operator to its schemes is the Companies House number. |
+| **Operator** | The organisation that runs one or more compliance schemes, such as one for each nation. Its schemes have the same Companies House number. Members are linked to it directly, through `OrganisationsConnections`. |
 | **Member** | A producer in a compliance scheme. Found through `SelectedSchemes`. |
-| **Parent**, **subsidiary** | Organisations linked through `OrganisationRelationships`. |
+| **Membership** | One row in `SelectedSchemes`. When it ends, the row is soft-deleted. `ComplianceSchemeMemberRemovalAuditLogs` has the reason, but only if the operator removed the member. Removing a member doesn't end its subsidiary relationships. |
+| **Who reports** | The organisation recorded as responsible for a producer's submissions: the producer itself, its parent, or the operator of its scheme. It doesn't prove who sent a particular submission. |
+| **Parent**, **subsidiary** | Organisations linked through `OrganisationRelationships`. A parent, or its compliance scheme's operator, adds a subsidiary to get it a reference number. A subsidiary doesn't need any people, but can have them. It has one current parent at a time, and can be a parent too. |
+| **Relationship** | One row in `OrganisationRelationships`. It is current until `RelationToDate` is set, then it is ended. `LastUpdatedByOrganisationId` is usually the parent, not the organisation that made the change. |
 | **Nation** | England, Northern Ireland, Scotland or Wales. |
 | **Regulator** | The environmental regulator for a nation. |
 

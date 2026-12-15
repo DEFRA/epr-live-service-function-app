@@ -43,7 +43,7 @@ public class OrganisationPageTests
             TestHttpRequestData.Get("/api/organisations/100123"), "100123");
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        response.ReadBodyAsString().Should().Contain("Too many people to show");
+        response.ReadBodyAsString().Should().Contain("Too much to show");
     }
 
     [TestMethod]
@@ -52,7 +52,11 @@ public class OrganisationPageTests
         var person = Person(1, role: null);
         var sql = new FakePageSql<OrganisationPage>()
             .Returns("organisation.sql", ExampleLtd)
-            .Returns("people.sql", person);
+            .Returns("people.sql", person)
+            .Returns<ParentRow>("parents.sql")
+            .Returns("subsidiary_counts.sql", new SubsidiaryCountsRow())
+            .Returns<SchemeMembershipRow>("scheme_memberships.sql")
+            .Returns<SchemeRow>("schemes.sql");
 
         var response = await new OrganisationPage(sql).Run(
             TestHttpRequestData.Get(
@@ -68,6 +72,39 @@ public class OrganisationPageTests
             .And.Contain($"id=\"person-{person.PersonExternalId}\" class=\"left highlighted\"")
             .And.Contain("<span class=\"tag\">Removed</span>");
     }
+
+    [TestMethod]
+    public async Task Run_WithAParentAndNoPeople_ShouldExplainWhyThereAreNoPeople()
+    {
+        var html = await RunWithNoPeople(new SubsidiaryCountsRow(), new ParentRow
+        {
+            Name = "Parent <Ltd>",
+            ReferenceNumber = "100200",
+            IsDeleted = true,
+            RelationFromDate = new DateTime(2026, 1, 2, 0, 0, 0, DateTimeKind.Utc)
+        });
+
+        html.Should().Contain("href=\"/api/organisations/100200\">Parent &lt;Ltd&gt;</a>")
+            .And.Contain("<span class=\"tag\">Deleted</span>")
+            .And.Contain("2 January 2026")
+            .And.Contain("<td class=\"date\">Current</td>")
+            .And.Contain("It is or was recorded as a subsidiary")
+            .And.NotContain("There is no current approved person.");
+    }
+
+    [TestMethod]
+    public async Task Run_WithNoParentAndNoPeople_ShouldStillWarnAboutTheApprovedPerson() =>
+        (await RunWithNoPeople(new SubsidiaryCountsRow())).Should()
+            .Contain("No parent is recorded.")
+            .And.Contain("No subsidiaries are recorded.")
+            .And.Contain("There is no current approved person.")
+            .And.Contain("No people are connected to this organisation.");
+
+    [TestMethod]
+    public async Task Run_WithSubsidiaries_ShouldCountAndLinkToThem() =>
+        (await RunWithNoPeople(new SubsidiaryCountsRow { CurrentCount = 3, EndedCount = 2 })).Should()
+            .Contain("3 current, 2 ended.")
+            .And.Contain("href=\"/api/organisations/100123/subsidiaries\"");
 
     [TestMethod]
     public void Build_WithSeveralEnrolments_ShouldListThePersonOnce()
@@ -115,8 +152,24 @@ public class OrganisationPageTests
         person.Roles.Single().Should().Be(new RoleViewModel("Approved person", "Approved", 1, HasEnded: true));
     }
 
+    private static async Task<string> RunWithNoPeople(SubsidiaryCountsRow counts, params ParentRow[] parents)
+    {
+        var sql = new FakePageSql<OrganisationPage>()
+            .Returns("organisation.sql", ExampleLtd)
+            .Returns<PersonRow>("people.sql")
+            .Returns("parents.sql", parents)
+            .Returns("subsidiary_counts.sql", counts)
+            .Returns<SchemeMembershipRow>("scheme_memberships.sql")
+            .Returns<SchemeRow>("schemes.sql");
+
+        var response = await new OrganisationPage(sql).Run(
+            TestHttpRequestData.Get("/api/organisations/100123"), "100123");
+        return response.ReadBodyAsString();
+    }
+
     private static OrganisationViewModel Build(params PersonRow[] people) =>
-        OrganisationViewModel.Build(ExampleLtd, people, null);
+        OrganisationViewModel.Build(
+            ExampleLtd, people, new OrganisationRelationships([], new SubsidiaryCountsRow(), [], []), null);
 
     private static PersonRow Person(
         int id, int? role, int status = 1, int personRole = 2, bool removedByRegulator = false) => new()

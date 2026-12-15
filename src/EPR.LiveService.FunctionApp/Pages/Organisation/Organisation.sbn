@@ -24,12 +24,109 @@
 
     <p><a class="button-link" href="{{ timeline_link | html.escape }}">View timeline</a></p>
 
+    {{ if schemes.size > 0 }}
+    <h2>Compliance schemes it runs</h2>
+    <div class="table-scroll">
+        <table class="plain">
+            <thead>
+                <tr><th>Scheme</th><th>Nation</th><th>Current members</th><th>Members</th></tr>
+            </thead>
+            <tbody>
+                {{ for scheme in schemes }}
+                <tr{{ if scheme.is_deleted }} class="left"{{ end }}>
+                    <td>{{ scheme.name | html.escape }}{{ if scheme.is_deleted }} <span class="tag">Deleted</span>{{ end }}</td>
+                    <td>{{ scheme.nation ?? "None" | html.escape }}</td>
+                    <td>{{ scheme.current_members }}</td>
+                    <td><a class="inline" href="{{ scheme.members_link | html.escape }}" aria-label="Members of {{ scheme.name | html.escape }}">View</a></td>
+                </tr>
+                {{ end }}
+            </tbody>
+        </table>
+    </div>
+    {{ end }}
+
+    {{ if !is_compliance_scheme || reporting.memberships.size > 0 || parents.size > 0 }}
+    <h2>Who reports for this organisation</h2>
+    {{ if reporting.now.size == 0 }}
+    <p>No current compliance scheme or parent is recorded.{{ if people.size > 0 && !is_deleted }} If it reports, it would be for itself.{{ end }}</p>
+    {{ else }}
+    <ul>
+        {{ for reporter in reporting.now }}
+        <li>
+            {{ if reporter.parent }}Its parent, {{ if reporter.parent.link }}<a class="inline" href="{{ reporter.parent.link | html.escape }}">{{ reporter.parent.name | html.escape }}</a>{{ else }}{{ reporter.parent.name | html.escape }}{{ end }}{{ if reporter.membership }}, through {{ else }}. The parent has no current compliance scheme.{{ end }}{{ end }}
+            {{ if reporter.membership }}{{ if reporter.membership.operator_link }}<a class="inline" href="{{ reporter.membership.operator_link | html.escape }}">{{ reporter.membership.operator_name | html.escape }}</a>{{ else }}{{ reporter.membership.operator_name | html.escape }}{{ end }}, which runs {{ reporter.membership.scheme_name | html.escape }}.{{ end }}
+        </li>
+        {{ end }}
+    </ul>
+    {{ end }}
+    <p class="muted">This is who the accounts database says should report. It doesn't show who sent a submission. Dates are when the change was recorded, in UTC.</p>
+    {{ if reporting.memberships.size > 0 }}
+    <h3>Compliance scheme history</h3>
+    <div class="table-scroll">
+        <table class="plain">
+            <thead>
+                <tr><th>Member</th><th>Scheme</th><th>Operator</th><th>From</th><th>To</th><th>Reason operator gave for removal</th></tr>
+            </thead>
+            <tbody>
+                {{ for membership in reporting.memberships }}
+                <tr{{ if membership.to }} class="left"{{ end }}>
+                    <td>{{ if membership.parent_name }}Parent: {{ if membership.parent_link }}<a class="inline" href="{{ membership.parent_link | html.escape }}">{{ membership.parent_name | html.escape }}</a>{{ else }}{{ membership.parent_name | html.escape }}{{ end }}{{ else }}This organisation{{ end }}</td>
+                    <td>{{ membership.scheme_name | html.escape }}</td>
+                    <td>{{ if membership.operator_link }}<a class="inline" href="{{ membership.operator_link | html.escape }}">{{ membership.operator_name | html.escape }}</a>{{ else }}{{ membership.operator_name | html.escape }}{{ end }}</td>
+                    <td class="date">{{ membership.from | html.escape }}</td>
+                    <td class="date">{{ membership.to ?? "Current" | html.escape }}</td>
+                    <td>{{ if membership.to }}{{ membership.removal_reason | html.escape }}{{ end }}</td>
+                </tr>
+                {{ end }}
+            </tbody>
+        </table>
+    </div>
+    {{ end }}
+    {{ end }}
+
+    <h2>Parent</h2>
+    {{ if parents.size == 0 }}
+    <p>No parent is recorded.</p>
+    {{ else }}
+    <div class="table-scroll">
+        <table class="plain">
+            <thead>
+                <tr><th>Name</th><th>Reference number</th><th>From</th><th>To</th></tr>
+            </thead>
+            <tbody>
+                {{ for parent in parents }}
+                <tr{{ if parent.to }} class="left"{{ end }}>
+                    <td>
+                        {{ if parent.link }}<a class="inline" href="{{ parent.link | html.escape }}">{{ parent.name | html.escape }}</a>{{ else }}{{ parent.name | html.escape }}{{ end }}
+                        {{ if parent.is_deleted }}<span class="tag">Deleted</span>{{ end }}
+                    </td>
+                    <td>{{ parent.reference_number | html.escape }}</td>
+                    <td class="date">{{ parent.from | html.escape }}</td>
+                    <td class="date">{{ parent.to ?? "Current" | html.escape }}</td>
+                </tr>
+                {{ end }}
+            </tbody>
+        </table>
+    </div>
+    {{ end }}
+
+    <h2>Subsidiaries</h2>
+    {{ if current_subsidiaries == 0 && ended_subsidiaries == 0 }}
+    <p>No subsidiaries are recorded.</p>
+    {{ else }}
+    <p>{{ current_subsidiaries }} current, {{ ended_subsidiaries }} ended. <a class="inline" href="{{ subsidiaries_link | html.escape }}">View subsidiaries</a></p>
+    {{ end }}
+
     <h2>People</h2>
-    {{ if !has_approved_person }}
+    {{ if people.size == 0 && parents.size > 0 }}
+    <p>No people are connected to this organisation. It is or was recorded as a subsidiary, and a subsidiary can be given a reference number without anyone signing up.</p>
+    {{ else if !has_approved_person }}
     <p class="notice">There is no current approved person.</p>
     {{ end }}
     {{ if people.size == 0 }}
+    {{ if parents.size == 0 }}
     <p>No people are connected to this organisation.</p>
+    {{ end }}
     {{ else }}
     <div class="table-scroll">
         <table class="plain">

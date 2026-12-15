@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Scheme members: {{ organisation_name | html.escape }}</title>
+    <style>
+{{ include "Styles.sbn" }}
+    </style>
+</head>
+<body class="wide">
+    <a class="back-link" href="{{ organisation_link | html.escape }}">&larr; Back to {{ organisation_name | html.escape }}</a>
+    <h1>Scheme members</h1>
+    <p>Members of compliance schemes run by {{ organisation_name | html.escape }}, reference number {{ reference_number | html.escape }}. Dates are when the change was recorded, in UTC.</p>
+
+    <form class="search-form" method="get" action="{{ page_link | html.escape }}">
+        <label for="find-member">Find a member</label>
+        <p class="muted">6-digit reference number, Companies House number or part of the name</p>
+        {{ if scheme }}<input type="hidden" name="scheme" value="{{ scheme | html.escape }}" />{{ end }}
+        <div class="search-row">
+            <input type="text" id="find-member" name="q" value="{{ term | html.escape }}" autocomplete="off" />
+            <button type="submit">Search</button>
+        </div>
+    </form>
+
+    {{ if scheme || term }}
+    <p>Showing only {{ if scheme }}one scheme{{ end }}{{ if scheme && term }} and {{ end }}{{ if term }}matches for "{{ term | html.escape }}"{{ end }}. <a class="inline" href="{{ page_link | html.escape }}">Show all members</a></p>
+    {{ end }}
+    {{ if error }}
+    <p class="error">{{ error | html.escape }}</p>
+    {{ else }}
+    <h2>Current ({{ current.size }})</h2>
+    {{ if current.size > 0 }}
+    <div class="table-scroll">
+        <table class="plain">
+            <thead>
+                <tr><th>Name</th><th>Reference number</th><th>Companies House number</th><th>Scheme</th><th>From</th></tr>
+            </thead>
+            <tbody>
+                {{ for member in current }}
+                <tr>
+                    <td>
+                        {{ if member.link }}<a class="inline" href="{{ member.link | html.escape }}">{{ member.name | html.escape }}</a>{{ else }}{{ member.name | html.escape }}{{ end }}
+                        {{ if member.is_deleted }}<span class="tag">Deleted</span>{{ end }}
+                    </td>
+                    <td>{{ member.reference_number | html.escape }}</td>
+                    <td>{{ member.companies_house_number | html.escape }}</td>
+                    <td>{{ member.scheme_name | html.escape }}</td>
+                    <td class="date">{{ member.from | html.escape }}</td>
+                </tr>
+                {{ end }}
+            </tbody>
+        </table>
+    </div>
+    {{ end }}
+
+    <h2>Ended ({{ ended.size }})</h2>
+    {{ if ended.size > 0 }}
+    <div class="table-scroll">
+        <table class="plain">
+            <thead>
+                <tr><th>Name</th><th>Reference number</th><th>Companies House number</th><th>Scheme</th><th>From</th><th>To</th><th>Reason operator gave for removal</th></tr>
+            </thead>
+            <tbody>
+                {{ for member in ended }}
+                <tr class="left">
+                    <td>
+                        {{ if member.link }}<a class="inline" href="{{ member.link | html.escape }}">{{ member.name | html.escape }}</a>{{ else }}{{ member.name | html.escape }}{{ end }}
+                        {{ if member.is_deleted }}<span class="tag">Deleted</span>{{ end }}
+                    </td>
+                    <td>{{ member.reference_number | html.escape }}</td>
+                    <td>{{ member.companies_house_number | html.escape }}</td>
+                    <td>{{ member.scheme_name | html.escape }}</td>
+                    <td class="date">{{ member.from | html.escape }}</td>
+                    <td class="date">{{ member.to | html.escape }}</td>
+                    <td>{{ member.removal_reason | html.escape }}</td>
+                </tr>
+                {{ end }}
+            </tbody>
+        </table>
+    </div>
+    {{ end }}
+    {{ end }}
+</body>
+</html>

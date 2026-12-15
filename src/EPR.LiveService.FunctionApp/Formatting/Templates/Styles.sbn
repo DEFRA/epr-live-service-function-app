@@ -323,13 +323,18 @@ table.plain {
 
 table.plain td {
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     vertical-align: top;
+}
+
+table.plain td.date {
+    white-space: nowrap;
 }
 
 table.plain th,
 table.plain th:hover {
     cursor: default;
+    white-space: normal;
     user-select: auto;
     background: #2a2a2a;
 }

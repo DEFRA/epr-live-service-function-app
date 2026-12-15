@@ -4,7 +4,9 @@ using FluentAssertions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using FindOrganisationPages = EPR.LiveService.FunctionApp.Pages.FindOrganisation;
 using FindUserPages = EPR.LiveService.FunctionApp.Pages.FindUser;
+using MembersPages = EPR.LiveService.FunctionApp.Pages.Members;
 using OrganisationPages = EPR.LiveService.FunctionApp.Pages.Organisation;
+using SubsidiariesPages = EPR.LiveService.FunctionApp.Pages.Subsidiaries;
 using TimelinePages = EPR.LiveService.FunctionApp.Pages.Timeline;
 
 namespace EPR.LiveService.FunctionApp.UnitTests.Pages;
@@ -22,8 +24,17 @@ public partial class PageSqlColumnsTests
     {
         ["FindOrganisation.Sql.accounts.organisations.sql"] = typeof(FindOrganisationPages.OrganisationMatch),
         ["FindUser.Sql.accounts.people.sql"] = typeof(FindUserPages.PersonMatch),
+        ["Members.Sql.accounts.members.sql"] = typeof(MembersPages.MemberRow),
+        ["Members.Sql.accounts.organisation.sql"] = typeof(MembersPages.OrganisationRow),
+        ["Organisation.Sql.accounts.scheme_memberships.sql"] = typeof(OrganisationPages.SchemeMembershipRow),
+        ["Organisation.Sql.accounts.schemes.sql"] = typeof(OrganisationPages.SchemeRow),
         ["Organisation.Sql.accounts.organisation.sql"] = typeof(OrganisationPages.OrganisationRow),
+        ["Organisation.Sql.accounts.parents.sql"] = typeof(OrganisationPages.ParentRow),
+        ["Organisation.Sql.accounts.subsidiary_counts.sql"] = typeof(OrganisationPages.SubsidiaryCountsRow),
         ["Organisation.Sql.accounts.people.sql"] = typeof(OrganisationPages.PersonRow),
+        ["Subsidiaries.Sql.accounts.organisation.sql"] = typeof(SubsidiariesPages.OrganisationRow),
+        ["Subsidiaries.Sql.accounts.subsidiaries.sql"] = typeof(SubsidiariesPages.SubsidiaryRow),
+        ["Subsidiaries.Sql.accounts.users.sql"] = typeof(SubsidiariesPages.UserRow),
         ["Timeline.Sql.accounts.audit_events.sql"] = typeof(TimelinePages.AuditEventRow),
         ["Timeline.Sql.accounts.manual_deletions.sql"] = typeof(TimelinePages.ManualDeletionRow),
         ["Timeline.Sql.accounts.organisation.sql"] = typeof(TimelinePages.OrganisationRow),

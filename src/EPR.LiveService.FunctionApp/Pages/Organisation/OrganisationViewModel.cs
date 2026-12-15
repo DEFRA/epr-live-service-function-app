@@ -18,6 +18,12 @@ public sealed class OrganisationViewModel
     public required bool IsDeleted { get; init; }
     public required string TimelineLink { get; init; }
     public required IReadOnlyList<PersonViewModel> People { get; init; }
+    public required ReportingViewModel Reporting { get; init; }
+    public required IReadOnlyList<SchemeViewModel> Schemes { get; init; }
+    public required IReadOnlyList<ParentViewModel> Parents { get; init; }
+    public required int CurrentSubsidiaries { get; init; }
+    public required int EndedSubsidiaries { get; init; }
+    public required string SubsidiariesLink { get; init; }
 
     public string? CompaniesHouseLink => string.IsNullOrWhiteSpace(CompaniesHouseNumber)
         ? null
@@ -28,6 +34,7 @@ public sealed class OrganisationViewModel
     public static OrganisationViewModel Build(
         OrganisationRow organisation,
         IEnumerable<PersonRow> people,
+        OrganisationRelationships relationships,
         Guid? highlightedPerson) => new()
     {
         Name = organisation.Name,
@@ -40,6 +47,19 @@ public sealed class OrganisationViewModel
         IsComplianceScheme = organisation.IsComplianceScheme,
         IsDeleted = organisation.IsDeleted,
         TimelineLink = PageLinks.Timeline(organisation.ReferenceNumber),
+        Reporting = ReportingViewModel.Build(organisation.Id, relationships.Parents, relationships.Memberships),
+        Schemes = relationships.Schemes
+            .Select(scheme => new SchemeViewModel(
+                scheme.Name,
+                scheme.Nation,
+                scheme.IsDeleted,
+                scheme.CurrentMembers,
+                PageLinks.Members(organisation.ReferenceNumber, scheme.ExternalId)))
+            .ToArray(),
+        Parents = relationships.Parents.Select(ParentViewModel.Build).ToArray(),
+        CurrentSubsidiaries = relationships.SubsidiaryCounts.CurrentCount,
+        EndedSubsidiaries = relationships.SubsidiaryCounts.EndedCount,
+        SubsidiariesLink = PageLinks.Subsidiaries(organisation.ReferenceNumber),
         People = people
             .GroupBy(row => row.ConnectionId)
             .Select(rows => PersonViewModel.Build(organisation, rows.ToArray(), highlightedPerson))
