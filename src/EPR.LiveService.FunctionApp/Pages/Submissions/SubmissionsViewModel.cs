@@ -79,10 +79,15 @@ public sealed class SubmissionsViewModel
         .ToArray();
 
     // Periods end with a year, usually in full, such as "January to June 2025".
-    private static int Year(string period) =>
-        int.TryParse(period.Split(' ')[^1], NumberStyles.None, CultureInfo.InvariantCulture, out var year)
-            ? year < 100 ? year + 2000 : year
-            : 0;
+    private static int Year(string period)
+    {
+        if (!int.TryParse(period.Split(' ')[^1], NumberStyles.None, CultureInfo.InvariantCulture, out var year))
+        {
+            return 0;
+        }
+
+        return year < 100 ? year + 2000 : year;
+    }
 }
 
 public sealed record PeriodViewModel(

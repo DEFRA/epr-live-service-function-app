@@ -34,7 +34,7 @@ public sealed class SubmissionEvents
     public DateTimeOffset? CancelledOn => Decisions.LastOrDefault(decision => decision.IsCancelled)?.DecidedOn;
 
     public DateTimeOffset? SubmittedOn(string fileId) =>
-        _submitted.FirstOrDefault(row => IsSame(row.FileId, fileId))?.CreatedOn;
+        Array.Find(_submitted, row => IsSame(row.FileId, fileId))?.CreatedOn;
 
     public DateTimeOffset? ApplicationSubmittedOn(string fileId) =>
         _applications.LastOrDefault(row => IsSame(row.FileId ?? LastFileBefore(row.CreatedOn), fileId))?.CreatedOn;
