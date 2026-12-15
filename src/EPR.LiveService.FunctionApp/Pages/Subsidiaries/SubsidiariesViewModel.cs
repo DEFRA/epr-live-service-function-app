@@ -69,9 +69,9 @@ public sealed class SubsidiaryViewModel
         EndReason = DescribeReason(row)
     };
 
-    private static string? Describe(IReadOnlyList<UserRow> rows)
+    private static string? Describe(UserRow[] rows)
     {
-        if (rows.Count == 0)
+        if (rows.Length == 0)
         {
             return null;
         }
