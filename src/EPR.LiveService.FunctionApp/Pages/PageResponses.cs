@@ -14,7 +14,9 @@ public static class PageResponses
         var response = request.CreateResponse(statusCode);
         response.Headers.Add("Content-Type", "text/html; charset=utf-8");
         response.Headers.Add("Cache-Control", "no-store");
-        response.Headers.Add("Referrer-Policy", "no-referrer");
+        // Not no-referrer: browsers then send "Origin: null" when a form on the page is posted,
+        // and Azure's sign-in can reject that with a 403.
+        response.Headers.Add("Referrer-Policy", "same-origin");
         await response.WriteStringAsync(html);
         return response;
     }
