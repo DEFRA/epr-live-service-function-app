@@ -28,6 +28,7 @@ Access is a chain of records: **user → person → connection → enrolment**.
 | **Approved person** | Someone with the authority to act for the organisation. For a company, they must be named under "People" on Companies House, such as a director or company secretary. Approved and delegated people can submit on its behalf. |
 | **Delegated person** | Someone an approved person has nominated to submit on the organisation's behalf. |
 | **Admin user**, **basic user** | Both have the basic user service role. An admin user's person role is `Admin`. A basic user's is `Employee`. |
+| **Sign-in ID** | The ID a user signs in with (`Users.UserId`). The audit log records it for the acting user. A deleted user and a live one can share it. It isn't the user's internal ID. |
 | **Acting user** | Who made a change, as recorded in the audit log. |
 
 ### Enrolment status and user status
@@ -79,9 +80,12 @@ These are different things.
 | **Direct producer** | A producer that isn't in a compliance scheme. |
 | **Indirect producer** | A producer in a compliance scheme, either itself or through its parent. |
 | **Compliance scheme** | A scheme that acts for its member producers (`ComplianceSchemes`). |
-| **Operator** | The organisation that runs one or more compliance schemes, such as one for each nation. The only link from an operator to its schemes is the Companies House number. |
+| **Operator** | The organisation that runs one or more compliance schemes, such as one for each nation. Its schemes have the same Companies House number. Members are linked to it directly, through `OrganisationsConnections`. |
 | **Member** | A producer in a compliance scheme. Found through `SelectedSchemes`. |
-| **Parent**, **subsidiary** | Organisations linked through `OrganisationRelationships`. |
+| **Membership** | One row in `SelectedSchemes`. When it ends, the row is soft-deleted. `ComplianceSchemeMemberRemovalAuditLogs` has the reason, but only if the operator removed the member. Removing a member doesn't end its subsidiary relationships. |
+| **Who reports** | The organisation recorded as responsible for a producer's submissions: the producer itself, its parent, or the operator of its scheme. It doesn't prove who sent a particular submission. |
+| **Parent**, **subsidiary** | Organisations linked through `OrganisationRelationships`. A parent, or its compliance scheme's operator, adds a subsidiary to get it a reference number. A subsidiary doesn't need any people, but can have them. It has one current parent at a time, and can be a parent too. |
+| **Relationship** | One row in `OrganisationRelationships`. It is current until `RelationToDate` is set, then it is ended. `LastUpdatedByOrganisationId` is usually the parent, not the organisation that made the change. |
 | **Nation** | England, Northern Ireland, Scotland or Wales. |
 | **Regulator** | The environmental regulator for a nation. |
 

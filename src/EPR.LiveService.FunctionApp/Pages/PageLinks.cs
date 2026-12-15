@@ -17,6 +17,15 @@ public static class PageLinks
     public static string InvitationDetails(string email) =>
         $"/api/query/invitation_details#Email={Uri.EscapeDataString(email)}";
 
+    public static string Members(string reference, Guid? schemeExternalId = null)
+    {
+        var path = $"/api/organisations/{Uri.EscapeDataString(reference)}/members";
+        return schemeExternalId is null ? path : $"{path}?scheme={schemeExternalId}";
+    }
+
+    public static string Subsidiaries(string reference) =>
+        $"/api/organisations/{Uri.EscapeDataString(reference)}/subsidiaries";
+
     public static string Timeline(string reference, Guid? personExternalId = null)
     {
         var path = $"/api/organisations/{Uri.EscapeDataString(reference)}/timeline";

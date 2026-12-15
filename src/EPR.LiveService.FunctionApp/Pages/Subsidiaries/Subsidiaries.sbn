@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Subsidiaries: {{ organisation_name | html.escape }}</title>
+    <style>
+{{ include "Styles.sbn" }}
+    </style>
+</head>
+<body class="wide">
+    <a class="back-link" href="{{ organisation_link | html.escape }}">&larr; Back to {{ organisation_name | html.escape }}</a>
+    <h1>Subsidiaries</h1>
+    <p>Organisations recorded as subsidiaries of {{ organisation_name | html.escape }}, reference number {{ reference_number | html.escape }}. Dates are in UTC.</p>
+    <p class="muted">A parent or its compliance scheme operator can add subsidiaries. "People" shows whether anyone has ever been connected to the subsidiary itself.</p>
+
+    <form class="search-form" method="get" action="{{ page_link | html.escape }}">
+        <label for="find-subsidiary">Find a subsidiary</label>
+        <p class="muted">6-digit reference number, Companies House number or part of the name</p>
+        <div class="search-row">
+            <input type="text" id="find-subsidiary" name="q" value="{{ term | html.escape }}" autocomplete="off" />
+            <button type="submit">Search</button>
+        </div>
+    </form>
+
+    {{ if error }}
+    <p class="error">{{ error | html.escape }}</p>
+    {{ else }}
+    {{ if term }}
+    <p>Showing only matches for "{{ term | html.escape }}". <a class="inline" href="{{ page_link | html.escape }}">Show all</a></p>
+    {{ end }}
+    <h2>Current ({{ current.size }})</h2>
+    {{ if current.size > 0 }}
+    <div class="table-scroll">
+        <table class="plain">
+            <thead>
+                <tr><th>Name</th><th>Reference number</th><th>Companies House number</th><th>People</th><th>From</th><th>Added by</th></tr>
+            </thead>
+            <tbody>
+                {{ for subsidiary in current }}
+                <tr>
+                    <td>
+                        {{ if subsidiary.link }}<a class="inline" href="{{ subsidiary.link | html.escape }}">{{ subsidiary.name | html.escape }}</a>{{ else }}{{ subsidiary.name | html.escape }}{{ end }}
+                        {{ if subsidiary.is_deleted }}<span class="tag">Deleted</span>{{ end }}
+                    </td>
+                    <td>{{ subsidiary.reference_number | html.escape }}</td>
+                    <td>{{ subsidiary.companies_house_number | html.escape }}</td>
+                    <td>{{ if subsidiary.has_people }}Yes{{ else }}None{{ end }}</td>
+                    <td class="date">{{ subsidiary.from | html.escape }}</td>
+                    <td>{{ subsidiary.added_by | html.escape }}</td>
+                </tr>
+                {{ end }}
+            </tbody>
+        </table>
+    </div>
+    {{ end }}
+
+    <h2>Ended ({{ ended.size }})</h2>
+    {{ if ended.size > 0 }}
+    <div class="table-scroll">
+        <table class="plain">
+            <thead>
+                <tr><th>Name</th><th>Reference number</th><th>Companies House number</th><th>People</th><th>From</th><th>To</th><th>Added by</th><th>Last changed by</th><th>Reason for ending</th></tr>
+            </thead>
+            <tbody>
+                {{ for subsidiary in ended }}
+                <tr class="left">
+                    <td>
+                        {{ if subsidiary.link }}<a class="inline" href="{{ subsidiary.link | html.escape }}">{{ subsidiary.name | html.escape }}</a>{{ else }}{{ subsidiary.name | html.escape }}{{ end }}
+                        {{ if subsidiary.is_deleted }}<span class="tag">Deleted</span>{{ end }}
+                    </td>
+                    <td>{{ subsidiary.reference_number | html.escape }}</td>
+                    <td>{{ subsidiary.companies_house_number | html.escape }}</td>
+                    <td>{{ if subsidiary.has_people }}Yes{{ else }}None{{ end }}</td>
+                    <td class="date">{{ subsidiary.from | html.escape }}</td>
+                    <td class="date">{{ subsidiary.to | html.escape }}</td>
+                    <td>{{ subsidiary.added_by | html.escape }}</td>
+                    <td>{{ subsidiary.last_changed_by | html.escape }}</td>
+                    <td>{{ subsidiary.end_reason | html.escape }}</td>
+                </tr>
+                {{ end }}
+            </tbody>
+        </table>
+    </div>
+    {{ end }}
+    {{ end }}
+</body>
+</html>

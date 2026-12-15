@@ -78,6 +78,7 @@ These are easy to get wrong, and each one gives a believable but wrong answer.
 - **Don't filter `AuditLogs` by organisation alone.** Some events are saved without an organisation or acting user. Also look them up by the IDs of the people, users, connections and enrolments involved.
 - **Compare `OldValues` with `NewValues`.** The `Changes` column can list columns that didn't change.
 - **Check `dbo.OfflineSpExecutionLog` for deleted organisations.** Manual account deletions aren't in `AuditLogs`.
+- **Don't use `LastUpdatedByOrganisationId` to say who added a subsidiary.** It is usually the parent, even when a compliance scheme operator did it. Use the acting user in `AuditLogs`.
 - **Look up the internal ID.** Don't work it out from the reference number.
 
 ## Writing
