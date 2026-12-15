@@ -331,6 +331,21 @@ table.plain td.date {
     white-space: nowrap;
 }
 
+.all-files {
+    margin-top: 0.6rem;
+}
+
+.all-files summary {
+    margin-bottom: 0.4rem;
+    cursor: pointer;
+    color: #aaaaaa;
+}
+
+table.plain td.ids {
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
 table.plain th,
 table.plain th:hover {
     cursor: default;
