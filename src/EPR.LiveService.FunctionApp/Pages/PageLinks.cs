@@ -23,6 +23,15 @@ public static class PageLinks
         return schemeExternalId is null ? path : $"{path}?scheme={schemeExternalId}";
     }
 
+    /// <summary>
+    /// Opens the query for everything an organisation sent, with its reference number filled in.
+    /// </summary>
+    public static string SubmissionEvents(string reference) =>
+        $"/api/query/submission_events#ReferenceNumber={Uri.EscapeDataString(reference)}";
+
+    public static string Submissions(string reference) =>
+        $"/api/organisations/{Uri.EscapeDataString(reference)}/submissions";
+
     public static string Subsidiaries(string reference) =>
         $"/api/organisations/{Uri.EscapeDataString(reference)}/subsidiaries";
 

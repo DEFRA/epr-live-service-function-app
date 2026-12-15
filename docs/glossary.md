@@ -96,6 +96,11 @@ These are different things.
 | **Submission** | A set of files that a producer or compliance scheme sends, such as a registration or packaging data. |
 | **Submission event** | Something that happened to a submission, such as a file being submitted or a regulator making a decision. |
 | **POM** | Packaging data. |
+| **Sender** | The organisation that sent a submission: a producer, or an operator for one of its schemes. Being in a sender's file doesn't prove that the sender reports for a producer. The row may say it has left. |
+| **Submitted date** | When a file was submitted (the `Submitted` event). `Created` in `rpd.cosmos_file_metadata` is this date, not when the file was uploaded. |
+| **Accepted**, **granted** | A regulator's decision to accept a file. On a registration, a decision saved without a file ID is shown as granted or refused, as regulators see it. We match it to the last file submitted before it. |
+| **Latest accepted file** | The file with the most recent decision date, for one sender and period. A file doesn't count if a later decision replaced its acceptance, or its registration was cancelled. Other systems define "latest" differently. |
+| **Joiner or leaver code** | Why a producer joined or left a scheme or group during the year. Registration files hold both kinds in `leaver_code`. |
 | **Submission status** | Not a single stored fact. No one system is the source of truth, so show the events and where each came from. |
 | **Accounts database** | Organisations, people and enrolments. SQL target `accounts`. |
 | **Cosmos** | Where submissions and their events are first saved. This tool doesn't read it. |

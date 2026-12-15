@@ -17,6 +17,7 @@ public sealed class OrganisationViewModel
     public required bool IsComplianceScheme { get; init; }
     public required bool IsDeleted { get; init; }
     public required string TimelineLink { get; init; }
+    public required string SubmissionsLink { get; init; }
     public required IReadOnlyList<PersonViewModel> People { get; init; }
     public required ReportingViewModel Reporting { get; init; }
     public required IReadOnlyList<SchemeViewModel> Schemes { get; init; }
@@ -49,6 +50,7 @@ public sealed class OrganisationViewModel
         IsComplianceScheme = organisation.IsComplianceScheme,
         IsDeleted = organisation.IsDeleted,
         TimelineLink = PageLinks.Timeline(organisation.ReferenceNumber),
+        SubmissionsLink = PageLinks.Submissions(organisation.ReferenceNumber),
         Reporting = ReportingViewModel.Build(organisation.Id, relationships.Parents, relationships.Memberships),
         Schemes = relationships.Schemes
             .Select(scheme => new SchemeViewModel(

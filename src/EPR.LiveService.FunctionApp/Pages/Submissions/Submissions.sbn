@@ -1,0 +1,123 @@
+{{ func show_sender(file) }}
+{{ if file.sent_by_organisation }}This organisation{{ else if file.sender_link }}<a class="inline" href="{{ file.sender_link | html.escape }}">{{ file.sender_name | html.escape }}</a> ({{ file.sender_reference_number | html.escape }}){{ else }}{{ file.sender_name | html.escape }}{{ end }}
+{{ if file.scheme }}<div class="muted">Scheme: {{ file.scheme | html.escape }}</div>{{ end }}
+{{ for under in file.reported_under }}<div class="muted">Reported under <a class="inline" href="{{ under.link | html.escape }}">{{ under.reference_number | html.escape }}</a></div>{{ end }}
+{{ if file.only_subsidiaries_listed }}<div class="muted">Only its subsidiaries are in the file.</div>{{ end }}
+{{ if file.sender_is_unexpected }}<div class="muted">The sender isn't a compliance scheme operator or the producer in the file. The reference number in the file could be a mistake.</div>{{ end }}
+{{ end }}
+{{ func show_codes(file) }}
+{{ for code in file.codes }}
+<div>{{ if code.code }}{{ code.code | html.escape }}: {{ code.meaning ?? "meaning not found" | html.escape }}{{ else }}No code{{ end }}{{ if code.joiner_date }} Joiner date {{ code.joiner_date | html.escape }}.{{ end }}{{ if code.leaver_date }} Leaver date {{ code.leaver_date | html.escape }}.{{ end }}</div>
+{{ else }}
+None
+{{ end }}
+{{ end }}
+{{ func show_periods(periods) }}
+{{ if periods.size == 0 }}
+<p>No submitted files include this organisation{{ if on }} up to this date{{ end }}.</p>
+{{ end }}
+{{ for period in periods }}
+    <h3>{{ period.name | html.escape }}</h3>
+    {{ for notice in period.notices }}
+    <p class="notice">{{ notice | html.escape }}</p>
+    {{ end }}
+    {{ if period.latest_accepted.size == 0 }}
+    <p>No accepted file{{ if on }} on this date{{ end }}.</p>
+    {{ else }}
+    <div class="table-scroll">
+        <table class="plain">
+            <thead>
+                <tr><th>Latest accepted file from</th><th>Accepted</th><th>Submitted</th>{{ if period.files[0].is_registration }}<th>Joiner or leaver code</th>{{ end }}</tr>
+            </thead>
+            <tbody>
+                {{ for file in period.latest_accepted }}
+                <tr>
+                    <td>{{ show_sender file }}</td>
+                    <td class="date">{{ file.accepted_text | html.escape }}</td>
+                    <td class="date">{{ file.submitted_text | html.escape }}</td>
+                    {{ if file.is_registration }}<td>{{ show_codes file }}</td>{{ end }}
+                </tr>
+                {{ end }}
+            </tbody>
+        </table>
+    </div>
+    {{ end }}
+    <details class="all-files">
+        <summary>All files ({{ period.files.size }})</summary>
+        <div class="table-scroll">
+            <table class="plain">
+                <thead>
+                    <tr><th>Submitted</th><th>Sender</th><th>What happened</th>{{ if period.files[0].is_registration }}<th>Joiner or leaver code</th>{{ end }}<th>IDs</th></tr>
+                </thead>
+                <tbody>
+                    {{ for file in period.files }}
+                    <tr>
+                        <td class="date">{{ file.submitted_text | html.escape }}</td>
+                        <td>{{ show_sender file }}</td>
+                        <td>
+                            {{ if file.application_submitted_text }}<div>Application submitted {{ file.application_submitted_text | html.escape }}</div>{{ end }}
+                            {{ for decision in file.decisions }}
+                            <div>{{ decision.name | html.escape }} {{ decision.date | html.escape }}{{ if decision.file_is_worked_out }} *{{ end }}</div>
+                            {{ if decision.comments }}<div class="muted">Comments: {{ decision.comments | html.escape }}</div>{{ end }}
+                            {{ else }}
+                            <div>No decision recorded</div>
+                            {{ end }}
+                            {{ if file.cancelled_text }}<div>Registration cancelled {{ file.cancelled_text | html.escape }}</div>{{ end }}
+                        </td>
+                        {{ if file.is_registration }}<td>{{ show_codes file }}</td>{{ end }}
+                        <td class="ids">File: {{ file.file_id | html.escape }}<br>Submission: {{ file.submission_id | html.escape }}</td>
+                    </tr>
+                    {{ end }}
+                </tbody>
+            </table>
+        </div>
+    </details>
+{{ end }}
+{{ end }}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Submission history: {{ organisation_name | html.escape }}</title>
+    <style>
+{{ include "Styles.sbn" }}
+    </style>
+</head>
+<body class="wide">
+    <a class="back-link" href="{{ organisation_link | html.escape }}">&larr; Back to {{ organisation_name | html.escape }}</a>
+    <h1>Submission history</h1>
+    <p>Submitted files that include {{ organisation_name | html.escape }}, reference number {{ reference_number | html.escape }}, whoever sent them. Times are in UTC.</p>
+    <p class="muted">This comes from Synapse, which is loaded on a schedule, so recent changes may be missing. Older files may list a subsidiary under the producer's own code instead of its reference number, and those aren't found here.</p>
+    {{ if submission_events_link }}
+    <p class="notice">This organisation runs compliance schemes. To see what it sent for its members, use <a class="inline" href="{{ submission_events_link | html.escape }}">submission events</a>.</p>
+    {{ end }}
+
+    <form class="search-form" method="get" action="{{ page_link | html.escape }}">
+        <label for="on">Show the history as it was on a date</label>
+        <p class="muted">Leaves out anything submitted or decided after that day</p>
+        <div class="search-row">
+            <input type="date" id="on" name="on" value="{{ on | html.escape }}" />
+            <button type="submit">Show</button>
+        </div>
+    </form>
+    {{ if on }}
+    <p>Showing the history as it was at the end of <strong>{{ on_text | html.escape }}</strong>. <a class="inline" href="{{ page_link | html.escape }}">Show everything</a></p>
+    {{ end }}
+
+    {{ if files_without_details.size > 0 }}
+    <div class="notice">
+        {{ files_without_details.size }} more file(s) include this organisation, but Synapse doesn't have their submission details, so we can't say who sent them or when:
+        {{ for name in files_without_details }}<div>{{ name | html.escape }}</div>{{ end }}
+    </div>
+    {{ end }}
+
+    <h2>Registrations</h2>
+    <p class="muted">A producer can be in a file because it left the scheme, so check the joiner or leaver code.</p>
+    {{ show_periods registrations }}
+
+    <h2>Packaging data</h2>
+    {{ show_periods packaging_data }}
+
+    <p class="muted">* The decision was saved without a file ID. It is shown against the last file submitted before it, which is how the regulator service matches them.</p>
+</body>
+</html>

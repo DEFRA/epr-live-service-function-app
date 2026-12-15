@@ -10,4 +10,7 @@ public static class PageDates
     /// The date in UTC, like every other date on the pages.
     /// </summary>
     public static string Format(DateTimeOffset date) => Format(date.UtcDateTime);
+
+    public static string FormatWithTime(DateTimeOffset date) =>
+        date.UtcDateTime.ToString("d MMMM yyyy, HH:mm", CultureInfo.InvariantCulture);
 }

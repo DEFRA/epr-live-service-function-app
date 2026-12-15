@@ -22,7 +22,7 @@
         <dt>Compliance scheme</dt><dd>{{ if is_compliance_scheme }}Yes{{ else }}No{{ end }}</dd>
     </dl>
 
-    <p><a class="button-link" href="{{ timeline_link | html.escape }}">View timeline</a></p>
+    <p><a class="button-link" href="{{ timeline_link | html.escape }}">View timeline</a> <a class="button-link" href="{{ submissions_link | html.escape }}">View submission history</a></p>
 
     {{ if schemes.size > 0 }}
     <h2>Compliance schemes it runs</h2>
@@ -60,7 +60,7 @@
         {{ end }}
     </ul>
     {{ end }}
-    <p class="muted">This is who the accounts database says should report. It doesn't show who sent a submission. Dates are when the change was recorded, in UTC.</p>
+    <p class="muted">This is who the accounts database says should report. It doesn't show who sent a submission: see the submission history for that. Dates are when the change was recorded, in UTC.</p>
     {{ if reporting.memberships.size > 0 }}
     <h3>Compliance scheme history</h3>
     <div class="table-scroll">

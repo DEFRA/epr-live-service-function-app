@@ -6,6 +6,7 @@ using FindOrganisationPages = EPR.LiveService.FunctionApp.Pages.FindOrganisation
 using FindUserPages = EPR.LiveService.FunctionApp.Pages.FindUser;
 using MembersPages = EPR.LiveService.FunctionApp.Pages.Members;
 using OrganisationPages = EPR.LiveService.FunctionApp.Pages.Organisation;
+using SubmissionsPages = EPR.LiveService.FunctionApp.Pages.Submissions;
 using SubsidiariesPages = EPR.LiveService.FunctionApp.Pages.Subsidiaries;
 using TimelinePages = EPR.LiveService.FunctionApp.Pages.Timeline;
 
@@ -32,6 +33,9 @@ public partial class PageSqlColumnsTests
         ["Organisation.Sql.accounts.parents.sql"] = typeof(OrganisationPages.ParentRow),
         ["Organisation.Sql.accounts.subsidiary_counts.sql"] = typeof(OrganisationPages.SubsidiaryCountsRow),
         ["Organisation.Sql.accounts.people.sql"] = typeof(OrganisationPages.PersonRow),
+        ["Submissions.Sql.accounts.organisation.sql"] = typeof(SubmissionsPages.OrganisationRow),
+        ["Submissions.Sql.synapse.events.sql"] = typeof(SubmissionsPages.EventRow),
+        ["Submissions.Sql.synapse.files.sql"] = typeof(SubmissionsPages.FileRow),
         ["Subsidiaries.Sql.accounts.organisation.sql"] = typeof(SubsidiariesPages.OrganisationRow),
         ["Subsidiaries.Sql.accounts.subsidiaries.sql"] = typeof(SubsidiariesPages.SubsidiaryRow),
         ["Subsidiaries.Sql.accounts.users.sql"] = typeof(SubsidiariesPages.UserRow),
