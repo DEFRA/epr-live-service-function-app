@@ -1,0 +1,108 @@
+# Glossary
+
+What we mean by the terms used in this tool, its tickets and its specs. Names in `code` are tables, columns or values in the accounts database unless it says otherwise.
+
+## Identifying an organisation
+
+An organisation has three identifiers. Never write "organisation ID" alone, because it could mean any of them.
+
+| Term | Meaning |
+| --- | --- |
+| **Reference number** | The 6-digit number people quote, such as 100123 (`ReferenceNumber`). We use it in searches, headings and page URLs. |
+| **External ID** | A UUID (`ExternalId`). Services use it in their URLs and to call each other. People and other records have one too. |
+| **Internal ID** | The database key (`Id`). Use it only for SQL joins. It can look like the reference number minus 100000, but the two can differ. |
+| **Companies House number** | The organisation's number on the Companies House register. Not every organisation has one. |
+
+## People and access
+
+Access is a chain of records: **user → person → connection → enrolment**.
+
+| Term | Meaning |
+| --- | --- |
+| **User** | The sign-in account (`Users`). |
+| **Person** | Someone's name and contact details (`Persons`). Each person record belongs to one organisation. Someone who has joined more than one has several person records, sometimes with the same email address. |
+| **Connection** | The link between a person and an organisation (`PersonOrganisationConnections`). It holds their person role and job title. |
+| **Enrolment** | What gives a person a service role, and its status (`Enrolments`). A person can have several. |
+| **Service role** | What an enrolment lets someone do: approved person, delegated person or basic user. |
+| **Person role** | `Admin`, `Employee` or `Member`, held on the connection. |
+| **Approved person** | Someone with the authority to act for the organisation. For a company, they must be named under "People" on Companies House, such as a director or company secretary. Approved and delegated people can submit on its behalf. |
+| **Delegated person** | Someone an approved person has nominated to submit on the organisation's behalf. |
+| **Admin user**, **basic user** | Both have the basic user service role. An admin user's person role is `Admin`. A basic user's is `Employee`. |
+| **Acting user** | Who made a change, as recorded in the audit log. |
+
+### Enrolment status and user status
+
+These are different things.
+
+- **Enrolment status** is stored on each enrolment: `Enrolled`, `Pending`, `Approved`, `Rejected`, `Invited`, `OnHold` or `Nominated`. We don't know what `OnHold` is for, and haven't come across it in practice.
+- **User status** is our own label for a person. We work it out from several records, and it isn't stored anywhere. The exact rules are in [UserStatus.cs](../src/EPR.LiveService.FunctionApp/Accounts/UserStatus.cs).
+
+| User status | Meaning |
+| --- | --- |
+| **Active** | Has an enrolment that is past the invited stage. This includes pending and rejected enrolments, so check the enrolment status too. |
+| **Invited** | Has been invited and hasn't accepted yet. |
+| **Removed** | Was removed in the normal way. |
+| **Removed by regulator** | Was an approved person and a regulator removed them. |
+| **Organisation deleted** | The person was deleted along with their organisation. |
+| **Other** | Fits none of these, so we show the raw values. For example, someone who hadn't accepted their invitation when the organisation's application was rejected. |
+
+## Removing and deleting
+
+"Deleted" can mean several things, so say which one.
+
+| Term | Meaning |
+| --- | --- |
+| **Hard delete** | The row is gone. |
+| **Soft delete** | The row is still there, with `IsDeleted` set to 1. |
+| **Removed** (normal removal) | The enrolment is hard-deleted. The connection, person and user stay, and aren't marked as deleted. |
+| **Removed by regulator** | The person is soft-deleted. Their email address can't be invited again. |
+| **Application rejected** | A regulator rejected the organisation's enrolment application. The organisation and its people are soft-deleted. |
+| **Manual account deletion** | We soft-deleted a whole organisation and everyone in it, for example because it was below the reporting requirements. Users can't do this themselves. |
+| **Data fix** | A change made directly in the database. It may leave no audit event. Some have renamed an email address to `name_isdeleted@example.com`, to free up the original. |
+
+## History
+
+| Term | Meaning |
+| --- | --- |
+| **Audit log** | `AuditLogs`. One row for each record added, changed or deleted by the accounts service. |
+| **Audit event**, **audit row** | One row in the audit log. |
+| **Action** | What someone actually did, such as inviting a user. One action usually saves several audit rows, with the same timestamp and acting user. |
+| **Timeline entry** | One action, as shown on the timeline page. |
+| **Deletion log** | `dbo.OfflineSpExecutionLog`. Records manual account deletions, but not why. |
+
+## Organisations and compliance schemes
+
+| Term | Meaning |
+| --- | --- |
+| **EPR** | Extended Producer Responsibility. |
+| **Producer** | An organisation with obligations under packaging EPR. |
+| **Direct producer** | A producer that isn't in a compliance scheme. |
+| **Indirect producer** | A producer in a compliance scheme, either itself or through its parent. |
+| **Compliance scheme** | A scheme that acts for its member producers (`ComplianceSchemes`). |
+| **Operator** | The organisation that runs one or more compliance schemes, such as one for each nation. The only link from an operator to its schemes is the Companies House number. |
+| **Member** | A producer in a compliance scheme. Found through `SelectedSchemes`. |
+| **Parent**, **subsidiary** | Organisations linked through `OrganisationRelationships`. |
+| **Nation** | England, Northern Ireland, Scotland or Wales. |
+| **Regulator** | The environmental regulator for a nation. |
+
+## Submissions
+
+| Term | Meaning |
+| --- | --- |
+| **Submission** | A set of files that a producer or compliance scheme sends, such as a registration or packaging data. |
+| **Submission event** | Something that happened to a submission, such as a file being submitted or a regulator making a decision. |
+| **POM** | Packaging data. |
+| **Submission status** | Not a single stored fact. No one system is the source of truth, so show the events and where each came from. |
+| **Accounts database** | Organisations, people and enrolments. SQL target `accounts`. |
+| **Cosmos** | Where submissions and their events are first saved. This tool doesn't read it. |
+| **Synapse** | A copy of submission data, used for reporting and by the regulator service. SQL target `synapse`. It is loaded on a schedule, so recent changes may be missing. |
+| **Ingestion** | The scheduled load of files and events into Synapse. |
+
+## This tool
+
+| Term | Meaning |
+| --- | --- |
+| **Query** | One SQL file and a JSON definition, with a generated form and results. |
+| **Page** | A C# class with its own SQL files and template, for when one query isn't enough. |
+| **Target** | A named database connection: `accounts` or `synapse`. |
+| **Explore** | The tab for finding a user or an organisation. |

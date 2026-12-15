@@ -1,0 +1,8 @@
+<form class="search-form" method="post" action="/api/find-user">
+    <label for="find-user">Find a user</label>
+    <p class="muted">Part of an email address or name</p>
+    <div class="search-row">
+        <input type="text" id="find-user" name="q" value="{{ user_term | html.escape }}" autocomplete="off" required />
+        <button type="submit">Search</button>
+    </div>
+</form>

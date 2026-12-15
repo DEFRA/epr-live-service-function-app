@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{{ title | html.escape }}</title>
+    <style>
+{{ include "Styles.sbn" }}
+    </style>
+</head>
+<body class="narrow">
+    <a class="back-link" href="/api/queries">&larr; Back to Explore</a>
+    <h1>{{ title | html.escape }}</h1>
+    <p>{{ message | html.escape }}</p>
+</body>
+</html>

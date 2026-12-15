@@ -68,6 +68,14 @@
     <script>
         const queryId = {{ query_id_json }};
 
+        // Other pages can link here with values filled in, such as #Email=name%40example.com.
+        new URLSearchParams(window.location.hash.slice(1)).forEach((value, name) => {
+            const input = document.getElementById('query-form').elements[name];
+            if (['text', 'number', 'date'].includes(input?.type)) {
+                input.value = value;
+            }
+        });
+
         document.querySelectorAll('[data-multiselect]').forEach((group) => {
             const boxes = Array.from(group.querySelectorAll('input[type="checkbox"]'));
 

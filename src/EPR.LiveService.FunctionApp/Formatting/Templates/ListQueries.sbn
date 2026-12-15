@@ -11,8 +11,12 @@
     <h1>Queries</h1>
     <div class="tabs" data-tabs>
         <div class="tab-list" role="tablist" aria-label="Query categories">
+            <button class="tab" id="explore-tab" type="button" role="tab"
+                    aria-selected="true" aria-controls="explore-panel" tabindex="0">
+                Explore
+            </button>
             <button class="tab" id="definition-queries-tab" type="button" role="tab"
-                    aria-selected="true" aria-controls="definition-queries-panel" tabindex="0">
+                    aria-selected="false" aria-controls="definition-queries-panel" tabindex="-1">
                 Read-only queries
             </button>
             <button class="tab" id="update-queries-tab" type="button" role="tab"
@@ -21,8 +25,13 @@
             </button>
         </div>
 
+        <section id="explore-panel" role="tabpanel" aria-labelledby="explore-tab">
+{{ include "FindUserForm.sbn" }}
+{{ include "FindOrganisationForm.sbn" }}
+        </section>
+
         <section id="definition-queries-panel" role="tabpanel"
-                 aria-labelledby="definition-queries-tab">
+                 aria-labelledby="definition-queries-tab" hidden>
             <ul class="query-list">
                 {{ for definition in definitions }}
                 <li>

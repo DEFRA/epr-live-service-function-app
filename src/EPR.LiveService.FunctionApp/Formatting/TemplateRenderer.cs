@@ -14,6 +14,12 @@ public static class TemplateRenderer
     private static readonly EmbeddedTemplateLoader Loader = new();
     private static readonly ConcurrentDictionary<string, Template> Templates = new();
 
+    /// <summary>
+    /// Renders a template that sits in the same folder as the page that owns it.
+    /// </summary>
+    public static string RenderPage<TPage>(string templateName, object model) =>
+        Render($"{typeof(TPage).Namespace}.{templateName}", model);
+
     public static string Render(string templateName, object model)
     {
         var template = Templates.GetOrAdd(templateName, ParseTemplate);
@@ -73,9 +79,11 @@ public static class TemplateRenderer
         public static string LoadResource(string templateName)
         {
             var resourceName = Assembly.GetManifestResourceNames()
-                .SingleOrDefault(name => name.EndsWith(
-                    $"{TemplateResourceSegment}{templateName}",
-                    StringComparison.Ordinal));
+                .SingleOrDefault(name =>
+                    name.Equals(templateName, StringComparison.Ordinal)
+                    || name.EndsWith(
+                        $"{TemplateResourceSegment}{templateName}",
+                        StringComparison.Ordinal));
 
             if (resourceName is null)
             {
