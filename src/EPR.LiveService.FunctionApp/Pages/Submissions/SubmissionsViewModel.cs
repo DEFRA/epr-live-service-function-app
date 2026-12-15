@@ -121,11 +121,18 @@ public sealed record PeriodViewModel(
             yield return $"{latest.Length} senders have an accepted file for this period.";
         }
 
-        var lastSubmitted = accepted.MaxBy(file => file.SubmittedOn);
-        if (lastSubmitted is not null && lastSubmitted != latest[0])
+        foreach (var file in latest)
         {
-            yield return $"The accepted file submitted last is a different one: {lastSubmitted.FileId}, "
-                + $"sent by {lastSubmitted.SenderName} on {lastSubmitted.SubmittedText}.";
+            var lastSubmitted = accepted
+                .Where(other => string.Equals(other.SenderKey, file.SenderKey, StringComparison.OrdinalIgnoreCase))
+                .MaxBy(other => other.SubmittedOn);
+            if (lastSubmitted != file)
+            {
+                // An operator can run several schemes, so its name alone might not say which sender this is.
+                var sender = file.Scheme is null ? file.SenderName : $"{file.SenderName} ({file.Scheme})";
+                yield return $"{sender} submitted a different accepted file last: "
+                    + $"{lastSubmitted!.FileId}, on {lastSubmitted.SubmittedText}.";
+            }
         }
 
         foreach (var file in latest.Where(file => file.LaterAcceptanceWithoutOrganisation is not null))

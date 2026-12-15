@@ -52,7 +52,7 @@ None
                 <tbody>
                     {{ for file in period.files }}
                     <tr>
-                        <td class="date">{{ file.submitted_text | html.escape }}</td>
+                        <td>{{ file.submitted_text | html.escape }}{{ if on && !file.submitted_on }}<div class="muted">It may have been submitted after the date you chose.</div>{{ end }}</td>
                         <td>{{ show_sender file }}</td>
                         <td>
                             {{ if file.application_submitted_text }}<div>Application submitted {{ file.application_submitted_text | html.escape }}</div>{{ end }}
@@ -87,7 +87,7 @@ None
     <a class="back-link" href="{{ organisation_link | html.escape }}">&larr; Back to {{ organisation_name | html.escape }}</a>
     <h1>Submission history</h1>
     <p>Submitted files that include {{ organisation_name | html.escape }}, reference number {{ reference_number | html.escape }}, whoever sent them. Times are in UTC.</p>
-    <p class="muted">This comes from Synapse, which is loaded on a schedule, so recent changes may be missing. Older files may list a subsidiary under the producer's own code instead of its reference number, and those aren't found here.</p>
+    <p class="muted">This comes from Synapse, which is loaded on a schedule, so recent changes may be missing. Older files may list a subsidiary under the producer's own code instead of its reference number, and those aren't found here. If a sender left this organisation out of a separate submission for the same period, this page doesn't show that.</p>
     {{ if submission_events_link }}
     <p class="notice">This organisation runs compliance schemes. To see what it sent for its members, use <a class="inline" href="{{ submission_events_link | html.escape }}">submission events</a>.</p>
     {{ end }}

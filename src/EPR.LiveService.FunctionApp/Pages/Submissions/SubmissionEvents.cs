@@ -22,7 +22,11 @@ public sealed class SubmissionEvents
 
     public SubmissionEvents(IEnumerable<EventRow> events)
     {
-        var ordered = events.OrderBy(row => row.CreatedOn).ToArray();
+        // The ID keeps events saved at the same time in the same order on every load.
+        var ordered = events
+            .OrderBy(row => row.CreatedOn)
+            .ThenBy(row => row.SubmissionEventId, StringComparer.Ordinal)
+            .ToArray();
         _submitted = ordered.Where(row => row.Type == "Submitted" && row.FileId is not null).ToArray();
         _applications = ordered.Where(row => row.Type.EndsWith("ApplicationSubmitted", StringComparison.Ordinal)).ToArray();
         Decisions = ordered.Where(row => row.Type.EndsWith("Decision", StringComparison.Ordinal)).Select(BuildDecision).ToArray();

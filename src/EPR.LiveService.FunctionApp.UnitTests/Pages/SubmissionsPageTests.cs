@@ -76,7 +76,21 @@ public class SubmissionsPageTests
             ]);
 
         period.LatestAccepted.Should().ContainSingle().Which.FileId.Should().Be("f1");
-        period.Notices.Should().ContainSingle().Which.Should().Contain("submitted last").And.Contain("f2");
+        period.Notices.Should().ContainSingle().Which.Should().Contain("different accepted file last").And.Contain("f2");
+    }
+
+    [TestMethod]
+    public void Build_WithTwoSenders_ShouldNotCompareOneSendersFilesWithAnothers()
+    {
+        var period = Single(
+            [File("a1", "s1", sender: "100200"), File("b1", "s2", sender: "100300")],
+            [
+                Submitted("s1", "a1", "2026-01-01"), Decided("s1", "a1", "2026-03-01"),
+                Submitted("s2", "b1", "2026-02-01"), Decided("s2", "b1", "2026-02-02")
+            ]);
+
+        period.LatestAccepted.Select(file => file.FileId).Should().Equal("a1", "b1");
+        period.Notices.Should().NotContain(notice => notice.Contains("different accepted file last"));
     }
 
     [TestMethod]
@@ -103,6 +117,30 @@ public class SubmissionsPageTests
     public void Build_WithADate_ShouldStillShowAFileWithNoSubmittedEvent() =>
         Single([File("f1", "s1")], [], "2026-01-01").Files
             .Should().ContainSingle().Which.SubmittedText.Should().Be("Not recorded");
+
+    [TestMethod]
+    public async Task Run_WithADate_ShouldSayWhenItCannotBeAppliedToAFile()
+    {
+        const string Warning = "It may have been submitted after the date you chose.";
+        var sql = Sql([File("f1", "s1")], []);
+
+        (await Run(sql, "2026-01-01")).ReadBodyAsString().Should().Contain(Warning);
+        (await Run(sql)).ReadBodyAsString().Should().NotContain(Warning);
+    }
+
+    [TestMethod]
+    public void Build_WhenEventsHaveTheSameTime_ShouldNotDependOnTheirOrder()
+    {
+        FileRow[] files = [File("f1", "s1", registration: true), File("f2", "s1", registration: true)];
+        EventRow[] events =
+        [
+            Submitted("s1", "f1", "2026-01-01"), Submitted("s1", "f2", "2026-01-01"),
+            Decided("s1", null, "2026-01-02", registration: true)
+        ];
+
+        Single(files, events).LatestAccepted.Single().FileId.Should().Be("f2");
+        Single(files, [.. events.Reverse()]).LatestAccepted.Single().FileId.Should().Be("f2");
+    }
 
     [TestMethod]
     public void Build_WhenADecisionHasNoFileId_ShouldMatchTheLastFileSubmittedBeforeIt()
@@ -268,6 +306,7 @@ public class SubmissionsPageTests
     private static EventRow Event(
         string type, string submissionId, string? fileId, string on, string? decision = null, string? comments = null) => new()
     {
+        SubmissionEventId = $"{type}-{submissionId}-{fileId}",
         Type = type,
         SubmissionId = submissionId,
         FileId = fileId,
