@@ -20,6 +20,13 @@ public sealed class AuditSubjects
         IEnumerable<PersonRow> personRows,
         IReadOnlyCollection<AuditEvent> events)
     {
+        IndexPeople(people);
+        IndexEnrolments(personRows, events);
+        IndexSignInIds(events);
+    }
+
+    private void IndexPeople(IEnumerable<TimelinePerson> people)
+    {
         foreach (var person in people)
         {
             _byPersonId[person.PersonId] = person;
@@ -33,7 +40,10 @@ public sealed class AuditSubjects
                 _byConnectionId[connectionId] = person;
             }
         }
+    }
 
+    private void IndexEnrolments(IEnumerable<PersonRow> personRows, IReadOnlyCollection<AuditEvent> events)
+    {
         foreach (var row in personRows.Where(row => row.EnrolmentId is not null))
         {
             _byEnrolmentId[row.EnrolmentId!.Value] = _byPersonId[row.PersonId];
@@ -47,8 +57,11 @@ public sealed class AuditSubjects
                 _byEnrolmentId[audit.Row.InternalId!.Value] = person;
             }
         }
+    }
 
-        // Rejecting an application clears the person's sign-in ID, but older audit rows still have it.
+    // Rejecting an application clears the person's sign-in ID, but older audit rows still have it.
+    private void IndexSignInIds(IReadOnlyCollection<AuditEvent> events)
+    {
         foreach (var audit in events.Where(audit => audit.Is("User")))
         {
             foreach (var signInId in new[] { audit.Old("UserId"), audit.New("UserId") })
