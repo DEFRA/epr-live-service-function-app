@@ -40,10 +40,14 @@ The `QueryRegistry` loads the definitions from embedded resources at startup, an
 
 The **Explore** tab finds a user or an organisation, then shows an organisation's people and a timeline of who joined, who left and who did it. It also shows who is recorded as reporting for the organisation: its compliance schemes, past and present, and its parent. You can list a parent's subsidiaries and an operator's scheme members. The submission history shows who sent each file that includes an organisation, and the latest accepted file for each period, now or on a past date. These are pages, not queries: each one is a C# class with its own folder of SQL files under `Pages/`. See [AGENTS.md](AGENTS.md) for the conventions and [the glossary](docs/glossary.md) for the terms.
 
+The **Dashboard** shows how many producers have registered and sent packaging data for each deadline. It also shows when they first appeared in a file, how soon submissions were accepted, resubmissions by month, and recent activity. Lists of the organisations behind the figures only run when someone opens one. Its results are kept in memory and refreshed when Synapse has loaded new data. It needs the `payments` and `synapse` targets.
+
 ## Routes
  
 | Route | Purpose |
 |---|---|
+| `GET /api/dashboard/{year}?deadline={large\|small}` | Progress towards a deadline. Both are optional: without them it shows the deadline whose window opened most recently. |
+| `GET` or `POST /api/dashboard/{year}?deadline={large\|small}&list={list}` | Organisations that are missing: `not-registered`, `packaging-large`, `packaging-small` (small deadline only) or `no-registration`. `POST` filters by scheme, and by reference number or name. |
 | `GET /api/queries` | Home page: the Explore searches, and all registered queries |
 | `GET /api/find-organisation?q={term}` | Finds organisations by reference number, Companies House number, external ID or name |
 | `POST /api/find-user` | Finds people by email address or name |

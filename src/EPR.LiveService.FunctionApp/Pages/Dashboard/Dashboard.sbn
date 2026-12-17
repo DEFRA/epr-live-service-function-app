@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Dashboard: {{ year }} registration year</title>
+    <style>
+{{ include "Styles.sbn" }}
+    </style>
+</head>
+<body class="wide">
+    <a class="back-link" href="/api/queries">&larr; Back to all queries</a>
+    <h1>{{ year }} registration year</h1>
+
+    <nav class="choices" aria-label="Registration year">
+        <span>Registration year:</span>
+        {{ for item in years }}
+        {{ if item.is_selected }}<strong aria-current="true">{{ item.text | html.escape }}</strong>{{ else }}<a class="inline" href="{{ item.link | html.escape }}">{{ item.text | html.escape }}</a>{{ end }}
+        {{ end }}
+    </nav>
+    <nav class="choices" aria-label="Deadline">
+        <span>Deadline:</span>
+        {{ for item in deadlines }}
+        {{ if item.is_selected }}<strong aria-current="true">{{ item.text | html.escape }}</strong>{{ else }}<a class="inline" href="{{ item.link | html.escape }}">{{ item.text | html.escape }}</a>{{ end }}
+        {{ end }}
+    </nav>
+
+    {{ if stale_text }}
+    <p class="notice">We couldn't refresh this page. Some figures are from {{ stale_text | html.escape }}.</p>
+    {{ end }}
+
+    <dl class="summary">
+        <dt>Deadline</dt><dd>{{ deadline_text | html.escape }} ({{ time_to_deadline | html.escape }})</dd>
+        <dt>Data last loaded</dt><dd>{{ loaded_text | html.escape }}</dd>
+        <dt>Last file submitted</dt><dd>{{ last_file_text | html.escape }}</dd>
+    </dl>
+    <p class="muted">Times are in UTC. The data comes from Synapse, which loads about once an hour, from about 7am to 7pm on weekdays. Anything newer isn't here yet.</p>
+
+    <div class="panels">
+        {{ for panel in panels }}
+        <section class="panel">
+            <h2>{{ panel.title | html.escape }}</h2>
+            <p><span class="headline">{{ panel.headline | html.escape }}</span> {{ panel.headline_text | html.escape }}</p>
+            <p>{{ panel.breakdown_title | html.escape }}</p>
+            <table class="plain counts">
+                <thead>
+                    <tr><th>Status now</th><th>Producers</th><th>Share</th></tr>
+                </thead>
+                <tbody>
+                    {{ for status in panel.statuses }}
+                    <tr><td>{{ status.label | html.escape }}</td><td>{{ status.count_text | html.escape }}</td><td>{{ status.percent_text | html.escape }}</td></tr>
+                    {{ end }}
+                </tbody>
+            </table>
+            <p><a class="inline" href="{{ panel.list_link | html.escape }}">{{ panel.list_text | html.escape }}</a></p>
+        </section>
+        {{ end }}
+    </div>
+    <p>Also see: <a class="inline" href="{{ never_registered.link | html.escape }}">{{ never_registered.title | html.escape }}</a></p>
+
+    {{ for table in tables }}
+    <section>
+        <h2>{{ table.title | html.escape }}</h2>
+        <p>{{ table.intro | html.escape }}</p>
+        {{ if table.rows.size == 0 }}
+        <p>None so far.</p>
+        {{ else }}
+        <div class="table-scroll">
+            <table class="plain counts">
+                <thead>
+                    <tr><th>{{ table.row_heading | html.escape }}</th>{{ for column in table.columns }}<th>{{ column | html.escape }}</th>{{ end }}</tr>
+                </thead>
+                <tbody>
+                    {{ for row in table.rows }}
+                    <tr><td>{{ row.label | html.escape }}</td>{{ for cell in row.cells }}<td>{{ cell | html.escape }}</td>{{ end }}</tr>
+                    {{ end }}
+                </tbody>
+            </table>
+        </div>
+        {{ end }}
+        {{ if table.note }}<p class="muted">{{ table.note | html.escape }}</p>{{ end }}
+    </section>
+    {{ end }}
+
+    <section>
+        <h2>Recent activity</h2>
+        <p>The latest {{ activity.size }} files submitted, applications submitted and regulator decisions, for any period.</p>
+        <div class="table-scroll">
+            <table class="plain">
+                <thead>
+                    <tr><th>When</th><th>What happened</th><th>Submission</th><th>Period</th><th>Sent by</th></tr>
+                </thead>
+                <tbody>
+                    {{ for item in activity }}
+                    <tr>
+                        <td class="date">{{ item.time_text | html.escape }}</td>
+                        <td>{{ item.event_text | html.escape }}</td>
+                        <td>{{ item.submission_text | html.escape }}</td>
+                        <td>{{ item.submission_period | html.escape }}</td>
+                        <td>{{ if item.sender_link }}<a class="inline" href="{{ item.sender_link | html.escape }}">{{ item.sender_text | html.escape }}</a>{{ else }}{{ item.sender_text | html.escape }}{{ end }}</td>
+                    </tr>
+                    {{ end }}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <h2>About these figures</h2>
+    <ul>
+        <li>Some tables count producers and others count submissions or files. One compliance scheme submission can cover hundreds of producers.</li>
+        <li>Statuses are as they are now, even for a past deadline.</li>
+        <li>A registration can cover both sizes. Unless it was sent as small only, any large producers in it make it count towards the large producer deadline.</li>
+        <li>A producer counts as accepted if it is in the last file a regulator accepted, even if a newer file is waiting for a decision.</li>
+        <li>Producers registered last year leave out organisations that have since been deleted or are now a subsidiary.</li>
+        <li>This page doesn't know why a producer is missing. It may have changed size, left its scheme, or no longer need to register.</li>
+    </ul>
+</body>
+</html>

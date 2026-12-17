@@ -423,3 +423,39 @@ tr.highlighted td {
     cursor: pointer;
     color: #aaaaaa;
 }
+
+.choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.panels {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+
+.panel {
+    padding: 0.5rem 1rem 1rem;
+    border: 1px solid #3a3a3a;
+    border-radius: 4px;
+}
+
+.panel h2 {
+    font-size: 1.15rem;
+}
+
+.headline {
+    display: block;
+    font-size: 2.25rem;
+    font-weight: 600;
+}
+
+table.counts th:not(:first-child),
+table.counts td:not(:first-child) {
+    text-align: right;
+    white-space: nowrap;
+}
