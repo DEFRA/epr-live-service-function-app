@@ -35,7 +35,8 @@ FileRows AS (
     INNER JOIN rpd.Pom p ON p.FileName = f.FileName
   WHERE f.SubmissionType = 'Producer'
 ),
--- A producer can only report for itself. Anything else is a mistyped reference number.
+-- A direct producer reports for itself and its subsidiaries, with its own reference number in organisation_id.
+-- Rows with any other organisation_id are left out.
 ValidRows AS (
   SELECT IsRecentRegistration, ProducerReference, SubsidiaryReference
   FROM FileRows

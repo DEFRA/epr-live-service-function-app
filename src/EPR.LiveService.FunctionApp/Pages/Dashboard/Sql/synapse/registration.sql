@@ -96,7 +96,8 @@ FileRows AS (
     INNER JOIN FileNames n ON n.FileId = st.FileId
     INNER JOIN rpd.CompanyDetails d ON d.FileName = n.FileName
     LEFT JOIN rpd.Organisations sender ON sender.ExternalId = st.SenderId
-  -- A producer can only report for itself. Anything else is a mistyped reference number.
+  -- A direct producer reports for itself and its subsidiaries, with its own reference number in organisation_id.
+  -- Rows with any other organisation_id are left out.
   WHERE sender.ExternalId IS NULL
     OR sender.IsComplianceScheme = 1
     OR sender.ReferenceNumber = CAST(d.organisation_id AS NVARCHAR(50))

@@ -36,7 +36,8 @@ Producers AS (
     LEFT JOIN rpd.Organisations sender ON sender.ExternalId = f.SenderId
   WHERE NULLIF(TRIM(d.subsidiary_id), '') IS NULL
     AND UPPER(TRIM(d.organisation_size)) = @Size
-    -- A producer can only report for itself. Anything else is a mistyped reference number.
+    -- A direct producer reports for itself and its subsidiaries, with its own reference number in organisation_id.
+    -- Rows with any other organisation_id are left out.
     AND (sender.ExternalId IS NULL
       OR sender.IsComplianceScheme = 1
       OR sender.ReferenceNumber = CAST(d.organisation_id AS NVARCHAR(50)))
