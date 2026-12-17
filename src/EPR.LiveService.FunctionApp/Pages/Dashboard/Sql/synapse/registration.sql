@@ -102,11 +102,11 @@ FileRows AS (
     OR sender.IsComplianceScheme = 1
     OR sender.ReferenceNumber = CAST(d.organisation_id AS NVARCHAR(50))
 ),
--- Includes organisations that are now listed as someone's subsidiary.
+-- Includes organisations that are now listed as someone's subsidiary, and parents with only subsidiaries listed.
 Appearances AS (
   SELECT ProducerReference AS ReferenceNumber, Status
   FROM FileRows
-  WHERE RegistrationYear = @Year AND SubsidiaryReference IS NULL
+  WHERE RegistrationYear = @Year
   UNION
   SELECT SubsidiaryReference, Status
   FROM FileRows

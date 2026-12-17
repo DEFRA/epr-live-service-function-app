@@ -18,6 +18,7 @@ public sealed class DashboardCache(TimeProvider clock, ILogger<DashboardCache> l
     /// <summary>
     /// Runs <paramref name="load"/> if there is no result, it is too old, or the version has changed.
     /// If that fails, returns the last result marked as failed, or throws if there isn't one.
+    /// Either way, waits a minute before trying again, so a slow failure isn't repeated for everyone waiting.
     /// </summary>
     public async Task<Cached<T>> GetAsync<T>(string key, string version, TimeSpan maxAge, Func<Task<T>> load)
         where T : notnull
@@ -31,12 +32,15 @@ public sealed class DashboardCache(TimeProvider clock, ILogger<DashboardCache> l
             var now = clock.GetUtcNow();
             var entry = slot.Entry;
             var isCurrent = entry is not null && entry.Version == version && now - entry.RefreshedOn < maxAge;
-            if (!isCurrent && !(now < entry?.RetryOn))
+            if (!isCurrent && !(now < slot.Failure?.RetryOn))
             {
-                slot.Entry = entry = await RefreshAsync(key, version, entry, load);
+                await RefreshAsync(slot, key, version, load);
             }
 
-            return new Cached<T>((T)entry!.Value, entry.RefreshedOn, entry.RetryOn is not null);
+            return slot.Entry is { } result
+                ? new Cached<T>((T)result.Value, result.RefreshedOn, slot.Failure is not null)
+                : throw new InvalidOperationException(
+                    $"Could not load {key} for the dashboard less than a minute ago.", slot.Failure?.Exception);
         }
         finally
         {
@@ -44,25 +48,34 @@ public sealed class DashboardCache(TimeProvider clock, ILogger<DashboardCache> l
         }
     }
 
-    private async Task<Entry> RefreshAsync<T>(string key, string version, Entry? previous, Func<Task<T>> load)
+    private async Task RefreshAsync<T>(Slot slot, string key, string version, Func<Task<T>> load)
         where T : notnull
     {
         try
         {
-            return new Entry(await load(), version, clock.GetUtcNow(), null);
+            slot.Entry = new Entry(await load(), version, clock.GetUtcNow());
+            slot.Failure = null;
         }
-        catch (Exception exception) when (previous is not null)
+        catch (Exception exception)
         {
+            slot.Failure = new Failure(exception, clock.GetUtcNow() + RetryDelay);
+            if (slot.Entry is null)
+            {
+                throw;
+            }
+
             logger.LogWarning(exception, "Could not refresh {Key}, so the dashboard is showing its last result.", key);
-            return previous with { RetryOn = clock.GetUtcNow() + RetryDelay };
         }
     }
 
-    private sealed record Entry(object Value, string Version, DateTimeOffset RefreshedOn, DateTimeOffset? RetryOn);
+    private sealed record Entry(object Value, string Version, DateTimeOffset RefreshedOn);
+
+    private sealed record Failure(Exception Exception, DateTimeOffset RetryOn);
 
     private sealed class Slot
     {
         public SemaphoreSlim Gate { get; } = new(1, 1);
         public Entry? Entry { get; set; }
+        public Failure? Failure { get; set; }
     }
 }

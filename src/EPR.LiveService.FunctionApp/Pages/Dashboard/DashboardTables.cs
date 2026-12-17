@@ -55,7 +55,7 @@ public static class DashboardTables
     private static DashboardTable Statuses(IReadOnlyList<SubmissionCountRow> rows)
     {
         var acceptedBefore = rows
-            .Where(row => row.Status == "Awaiting" && row.FirstAccepted != "Never")
+            .Where(row => row.Status is not ("Accepted" or "Cancelled") && row.FirstAccepted != "Never")
             .Sum(row => row.Submissions);
         return new DashboardTable(
             "Submissions by status",
@@ -67,7 +67,8 @@ public static class DashboardTables
                 .ToArray(),
             acceptedBefore == 0
                 ? null
-                : $"{Number(acceptedBefore)} of those awaiting a decision had a file accepted before, then sent something newer.");
+                : $"Accepted before but not now, leaving out cancelled registrations: {Number(acceptedBefore)}. " +
+                    "Producers in the file that was accepted may still count as accepted above.");
     }
 
     private static DashboardTable Decisions(Deadline deadline, IReadOnlyList<SubmissionCountRow> rows, DateTime now)

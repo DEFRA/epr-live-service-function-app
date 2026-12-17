@@ -109,7 +109,7 @@
         <li>Some tables count producers and others count submissions or files. One compliance scheme submission can cover hundreds of producers.</li>
         <li>Statuses are as they are now, even for a past deadline.</li>
         <li>A registration can cover both sizes. Unless it was sent as small only, any large producers in it make it count towards the large producer deadline.</li>
-        <li>A producer counts as accepted if it is in the last file a regulator accepted, even if a newer file is waiting for a decision.</li>
+        <li>A producer counts as accepted if it is in the last file a regulator accepted, even if a newer file is waiting for a decision or was rejected.</li>
         <li>Producers registered last year leave out organisations that have since been deleted or are now a subsidiary.</li>
         <li>This page doesn't know why a producer is missing. It may have changed size, left its scheme, or no longer need to register.</li>
     </ul>

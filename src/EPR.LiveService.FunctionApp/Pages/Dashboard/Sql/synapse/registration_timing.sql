@@ -26,10 +26,11 @@ FileNames AS (
   FROM rpd.cosmos_file_metadata
   WHERE FileType = 'CompanyDetails'
 ),
-Producers AS (
+Appearances AS (
   SELECT d.organisation_id AS Producer,
-    MIN(f.SubmittedOn) AS FirstAppearedOn,
-    MIN(f.SubmissionStartedOn) AS SubmissionStartedOn
+    f.SubmittedOn AS FirstAppearedOn,
+    f.SubmissionStartedOn,
+    ROW_NUMBER() OVER (PARTITION BY d.organisation_id ORDER BY f.SubmittedOn, f.SubmissionStartedOn) AS OldestFirst
   FROM Files f
     INNER JOIN FileNames n ON n.FileId = f.FileId
     INNER JOIN rpd.CompanyDetails d ON d.FileName = n.FileName
@@ -41,11 +42,12 @@ Producers AS (
     AND (sender.ExternalId IS NULL
       OR sender.IsComplianceScheme = 1
       OR sender.ReferenceNumber = CAST(d.organisation_id AS NVARCHAR(50)))
-  GROUP BY d.organisation_id
+  GROUP BY d.organisation_id, f.SubmittedOn, f.SubmissionStartedOn
 )
 SELECT
   COUNT(CASE WHEN FirstAppearedOn < DATEADD(DAY, -7, @DayAfterDeadline) THEN 1 END) AS BeforeFinalWeek,
   COUNT(CASE WHEN FirstAppearedOn >= DATEADD(DAY, -7, @DayAfterDeadline) AND FirstAppearedOn < @DayAfterDeadline THEN 1 END) AS InFinalWeek,
   COUNT(CASE WHEN FirstAppearedOn >= @DayAfterDeadline AND SubmissionStartedOn < @DayAfterDeadline THEN 1 END) AS AddedAfterDeadline,
   COUNT(CASE WHEN SubmissionStartedOn >= @DayAfterDeadline THEN 1 END) AS FromALateSubmission
-FROM Producers
+FROM Appearances
+WHERE OldestFirst = 1

@@ -34,9 +34,9 @@ public sealed record DashboardList(
         ("No scheme", "Registered by a scheme, now in no scheme"),
         ("Direct", "Registered directly"),
         ("Member in an earlier file", "In a scheme, and in a packaging file or an older registration"),
-        ("Member never in a file", "In a scheme, and never in a file"),
+        ("Member never in a file", "In a scheme, and never in a submitted file"),
         ("No scheme and in an earlier file", "Not in a scheme, and in a packaging file or an older registration"),
-        ("No scheme and never in a file", "Not in a scheme, and never in a file")
+        ("No scheme and never in a file", "Not in a scheme, and never in a submitted file")
     ];
 
     public static IReadOnlyList<DashboardList> For(Deadline deadline) =>

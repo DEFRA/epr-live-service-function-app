@@ -64,7 +64,7 @@ public class DashboardListTests
             new NeverRegisteredRow { GroupName = "Member never in a file", ReferenceNumber = "100001", Name = "Alpha", CurrentScheme = "Scheme A" });
 
         (await Run(sql, TestHttpRequestData.Get(Path(), Query("large", "no-registration")))).ReadBodyAsString()
-            .Should().Contain("In a scheme, and never in a file (1)").And.NotContain("registration sent by");
+            .Should().Contain("In a scheme, and never in a submitted file (1)").And.NotContain("registration sent by");
     }
 
     [TestMethod]

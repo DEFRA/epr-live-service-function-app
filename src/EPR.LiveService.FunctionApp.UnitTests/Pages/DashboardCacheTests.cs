@@ -77,12 +77,17 @@ public class DashboardCacheTests
     }
 
     [TestMethod]
-    public async Task GetAsync_WhenTheFirstRunFails_ShouldThrowThenRecover()
+    public async Task GetAsync_WhenTheFirstRunFails_ShouldNotRunAgainForAMinute()
     {
         var first = () => _cache.GetAsync<string>("key", "load 1", TimeSpan.FromHours(1), () => throw new TimeoutException());
+        var next = () => Get();
 
         await first.Should().ThrowAsync<TimeoutException>();
-        (await Get("load 1")).Value.Should().Be("run 1");
+        await next.Should().ThrowAsync<InvalidOperationException>();
+        _runs.Should().Be(0);
+
+        _clock.Now = Start.AddMinutes(1);
+        (await Get()).Should().Be(new Cached<string>("run 1", _clock.Now, false));
     }
 
     private Task<Cached<string>> Get(string version = "load 1") =>
