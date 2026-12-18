@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using EPR.LiveService.FunctionApp.Pages;
 using FluentAssertions;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using DashboardPages = EPR.LiveService.FunctionApp.Pages.Dashboard;
 using FindOrganisationPages = EPR.LiveService.FunctionApp.Pages.FindOrganisation;
 using FindUserPages = EPR.LiveService.FunctionApp.Pages.FindUser;
 using MembersPages = EPR.LiveService.FunctionApp.Pages.Members;
@@ -23,6 +24,19 @@ public partial class PageSqlColumnsTests
 
     private static readonly Dictionary<string, Type> RowModels = new()
     {
+        ["Dashboard.Sql.payments.registration_windows.sql"] = typeof(DashboardPages.RegistrationWindowRow),
+        ["Dashboard.Sql.synapse.latest_load.sql"] = typeof(DashboardPages.LatestLoadRow),
+        ["Dashboard.Sql.synapse.missing_packaging.sql"] = typeof(DashboardPages.MissingPackagingRow),
+        ["Dashboard.Sql.synapse.missing_registration.sql"] = typeof(DashboardPages.MissingRegistrationRow),
+        ["Dashboard.Sql.synapse.never_registered.sql"] = typeof(DashboardPages.NeverRegisteredRow),
+        ["Dashboard.Sql.synapse.recent_activity.sql"] = typeof(DashboardPages.ActivityRow),
+        ["Dashboard.Sql.synapse.schemes.sql"] = typeof(DashboardPages.SchemeRow),
+        ["Dashboard.Sql.synapse.packaging.sql"] = typeof(DashboardPages.PackagingCountRow),
+        ["Dashboard.Sql.synapse.packaging_timing.sql"] = typeof(DashboardPages.PackagingTimingRow),
+        ["Dashboard.Sql.synapse.registration_timing.sql"] = typeof(DashboardPages.RegistrationTimingRow),
+        ["Dashboard.Sql.synapse.resubmissions.sql"] = typeof(DashboardPages.ResubmissionRow),
+        ["Dashboard.Sql.synapse.submissions.sql"] = typeof(DashboardPages.SubmissionCountRow),
+        ["Dashboard.Sql.synapse.registration.sql"] = typeof(DashboardPages.RegistrationCountRow),
         ["FindOrganisation.Sql.accounts.organisations.sql"] = typeof(FindOrganisationPages.OrganisationMatch),
         ["FindUser.Sql.accounts.people.sql"] = typeof(FindUserPages.PersonMatch),
         ["Members.Sql.accounts.members.sql"] = typeof(MembersPages.MemberRow),

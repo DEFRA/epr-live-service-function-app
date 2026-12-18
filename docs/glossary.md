@@ -101,8 +101,13 @@ These are different things.
 | **Accepted**, **granted** | A regulator's decision to accept a file. On a registration, a decision saved without a file ID is shown as granted or refused, as regulators see it. We match it to the last file submitted before it. |
 | **Latest accepted file** | The file with the most recent decision date, for one sender and period. A file doesn't count if a later decision replaced its acceptance, or its registration was cancelled. Other systems define "latest" differently. |
 | **Joiner or leaver code** | Why a producer joined or left a scheme or group during the year. Registration files hold both kinds in `leaver_code`. |
+| **Current accepted file** | In one submission, the accepted file with the most recent decision. A newer file that is pending or rejected doesn't replace it. There is none if the registration was cancelled. |
+| **Registration year** | The year a registration is for. It goes with packaging data from the year before: a 2027 registration with 2026 packaging data. |
+| **Large producer**, **small producer** | The size given in the registration file (`organisation_size`, `L` or `S`). Large producers send packaging data twice a year, and small producers once. |
+| **Deadline** | The last day to submit on time. Registration deadlines are in the payments database, and packaging data is due on the same days. Each registration year has one for large producers and one for small. |
 | **Submission status** | Not a single stored fact. No one system is the source of truth, so show the events and where each came from. |
 | **Accounts database** | Organisations, people and enrolments. SQL target `accounts`. |
+| **Payments database** | Fees, and the registration windows and deadlines. SQL target `payments`. |
 | **Cosmos** | Where submissions and their events are first saved. This tool doesn't read it. |
 | **Synapse** | A copy of submission data, used for reporting and by the regulator service. SQL target `synapse`. It is loaded on a schedule, so recent changes may be missing. |
 | **Ingestion** | The scheduled load of files and events into Synapse. |
@@ -113,5 +118,6 @@ These are different things.
 | --- | --- |
 | **Query** | One SQL file and a JSON definition, with a generated form and results. |
 | **Page** | A C# class with its own SQL files and template, for when one query isn't enough. |
-| **Target** | A named database connection: `accounts` or `synapse`. |
+| **Target** | A named database connection: `accounts`, `payments` or `synapse`. |
 | **Explore** | The tab for finding a user or an organisation. |
+| **Dashboard** | The page that shows progress towards each deadline in a registration year. |

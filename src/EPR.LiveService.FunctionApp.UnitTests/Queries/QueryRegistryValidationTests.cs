@@ -26,6 +26,7 @@ public partial class QueryRegistryValidationTests
     private static readonly HashSet<string> KnownTargets = new(StringComparer.OrdinalIgnoreCase)
     {
         "accounts",
+        "payments",
         "synapse"
     };
 

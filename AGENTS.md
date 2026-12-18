@@ -37,7 +37,7 @@ dotnet test EPR.LiveService.slnx
 | `Pages/` | Pages that use several SQL files, such as an organisation and its timeline |
 | `Accounts/` | Rules about accounts data that pages share, such as user status |
 | `Formatting/` | Output formats and Scriban templates. Shared styles are in `Styles.sbn`. |
-| `Sql/` | Opens a connection to a named target: `accounts` or `synapse` |
+| `Sql/` | Opens a connection to a named target: `accounts`, `payments` or `synapse` |
 | `Authorisation/`, `Middleware/` | Role checks |
 
 SQL and templates are embedded resources. The `.csproj` lists their folders. Everything under `Pages/` is included, but other new folders aren't until you add them.

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{{ title | html.escape }}</title>
+    <style>
+{{ include "Styles.sbn" }}
+    </style>
+</head>
+<body class="wide">
+    <a class="back-link" href="{{ dashboard_link | html.escape }}">&larr; Back to the dashboard</a>
+    <h1>{{ title | html.escape }}</h1>
+    <p>{{ intro | html.escape }}</p>
+    <p>This page doesn't know why an organisation is missing. It may have changed size, left its scheme, or no longer need to register.</p>
+    <p class="muted">Data last loaded {{ loaded_text | html.escape }}, in UTC.</p>
+
+    <form class="search-form" method="post" action="{{ link | html.escape }}">
+        <label for="scheme">Current scheme</label>
+        <select id="scheme" name="scheme">
+            {{ for item in schemes }}
+            <option value="{{ item.value | html.escape }}"{{ if item.is_selected }} selected{{ end }}>{{ item.name | html.escape }}</option>
+            {{ end }}
+        </select>
+        <label for="find-organisation">Find an organisation</label>
+        <p class="muted">Reference number or part of the name</p>
+        <div class="search-row">
+            <input type="text" id="find-organisation" name="q" value="{{ term | html.escape }}" maxlength="200" autocomplete="off" />
+            <button type="submit">Search</button>
+        </div>
+    </form>
+
+    {{ if error }}
+    <p class="error">{{ error | html.escape }}</p>
+    {{ else }}
+    <p>{{ total_text | html.escape }}{{ scheme_text | html.escape }}{{ if term }} matching "{{ term | html.escape }}"{{ end }}.{{ if is_search }} <a class="inline" href="{{ link | html.escape }}">Clear the search</a>{{ end }}</p>
+    {{ for group in groups }}
+    <h2>{{ group.title | html.escape }} ({{ group.organisations.size }})</h2>
+    <div class="table-scroll">
+        <table class="plain">
+            <thead>
+                <tr><th>Name</th><th>Reference number</th><th>Current scheme</th>{{ if sent_by_heading }}<th>{{ sent_by_heading | html.escape }}</th>{{ end }}</tr>
+            </thead>
+            <tbody>
+                {{ for organisation in group.organisations }}
+                <tr>
+                    <td><a class="inline" href="{{ organisation.link | html.escape }}">{{ organisation.name | html.escape }}</a></td>
+                    <td>{{ organisation.reference_number | html.escape }}</td>
+                    <td>{{ organisation.current_scheme | html.escape }}</td>
+                    {{ if sent_by_heading }}<td>{{ organisation.registration_sent_by | html.escape }}</td>{{ end }}
+                </tr>
+                {{ end }}
+            </tbody>
+        </table>
+    </div>
+    {{ end }}
+    {{ end }}
+</body>
+</html>

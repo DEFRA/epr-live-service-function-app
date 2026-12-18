@@ -9,6 +9,8 @@
 </head>
 <body class="narrow">
     <h1>Queries</h1>
+    <p><a href="/api/dashboard">Dashboard</a></p>
+    <p class="muted">Progress towards each registration and packaging data deadline.</p>
     <div class="tabs" data-tabs>
         <div class="tab-list" role="tablist" aria-label="Query categories">
             <button class="tab" id="explore-tab" type="button" role="tab"
