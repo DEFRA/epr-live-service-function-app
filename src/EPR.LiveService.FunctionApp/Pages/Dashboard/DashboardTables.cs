@@ -67,7 +67,7 @@ public static class DashboardTables
                 .ToArray(),
             acceptedBefore == 0
                 ? null
-                : $"Accepted before but not now, leaving out cancelled registrations: {Number(acceptedBefore)}. " +
+                : $"Accepted before, with a newer file or decision since, leaving out cancelled registrations: {Number(acceptedBefore)}. " +
                     "Producers in the file that was accepted may still count as accepted above.");
     }
 

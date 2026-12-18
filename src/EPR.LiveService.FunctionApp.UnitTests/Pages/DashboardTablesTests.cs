@@ -39,7 +39,7 @@ public class DashboardTablesTests
         table.Rows.Select(row => $"{row.Label}|{string.Join("|", row.Cells)}")
             .Should().Equal("Accepted|0|0", "Awaiting a decision|7|0", "Rejected or refused|0|3",
                 "Registration cancelled|4|0", "Other: Paused|0|1");
-        table.Note.Should().StartWith("Accepted before but not now, leaving out cancelled registrations: 5.");
+        table.Note.Should().StartWith("Accepted before, with a newer file or decision since, leaving out cancelled registrations: 5.");
     }
 
     [TestMethod]
