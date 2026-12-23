@@ -346,6 +346,12 @@ table.plain td.ids {
     white-space: nowrap;
 }
 
+table.plain td.ids .blob-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
 table.plain th,
 table.plain th:hover {
     cursor: default;

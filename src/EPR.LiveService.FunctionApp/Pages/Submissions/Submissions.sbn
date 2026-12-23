@@ -65,7 +65,14 @@ None
                             {{ if file.cancelled_text }}<div>Registration cancelled {{ file.cancelled_text | html.escape }}</div>{{ end }}
                         </td>
                         {{ if file.is_registration }}<td>{{ show_codes file }}</td>{{ end }}
-                        <td class="ids">File: {{ file.file_id | html.escape }}<br>Submission: {{ file.submission_id | html.escape }}</td>
+                        <td class="ids">{{ if file.blob_name }}<span class="blob-name">Blob: {{ file.blob_name | html.escape }}
+                            <button type="button" class="copy-field-button" data-copy-value="{{ file.blob_name | html.escape }}" title="Copy blob name" aria-label="Copy blob name"
+                                onclick="navigator.clipboard.writeText(this.dataset.copyValue)">
+                                <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="9" y="9" width="11" height="11" rx="2"></rect>
+                                    <path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"></path>
+                                </svg>
+                            </button></span>{{ else }}File ID: {{ file.file_id | html.escape }}{{ end }}<br>Submission: {{ file.submission_id | html.escape }}</td>
                     </tr>
                     {{ end }}
                 </tbody>

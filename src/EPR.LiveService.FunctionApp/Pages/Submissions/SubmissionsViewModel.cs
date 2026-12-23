@@ -131,7 +131,7 @@ public sealed record PeriodViewModel(
                 // An operator can run several schemes, so its name alone might not say which sender this is.
                 var sender = file.Scheme is null ? file.SenderName : $"{file.SenderName} ({file.Scheme})";
                 yield return $"{sender} submitted a different accepted file last: "
-                    + $"{lastSubmitted!.FileId}, on {lastSubmitted.SubmittedText}.";
+                    + $"{lastSubmitted!.Name}, on {lastSubmitted.SubmittedText}.";
             }
         }
 

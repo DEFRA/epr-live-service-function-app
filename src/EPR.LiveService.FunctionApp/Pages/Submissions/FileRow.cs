@@ -16,6 +16,7 @@ public sealed class FileRow
     public string? JoinerDate { get; init; }
     public string? LeaverDate { get; init; }
     public string? FileId { get; init; }
+    public string? BlobName { get; init; }
     public string? SubmissionId { get; init; }
     public string? SubmissionPeriod { get; init; }
     public string? SenderExternalId { get; init; }
