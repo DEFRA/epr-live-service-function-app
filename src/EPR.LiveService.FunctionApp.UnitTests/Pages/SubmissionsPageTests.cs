@@ -255,6 +255,29 @@ public class SubmissionsPageTests
         model.FilesWithoutDetails.Should().Equal("orphan");
     }
 
+    [TestMethod]
+    public async Task Run_ShouldShowTheBlobNameWithACopyButton()
+    {
+        var body = (await Run(Sql([File("f1", "s1", blobName: "a<b>.csv"), File("f2", "s2")], []))).ReadBodyAsString();
+
+        body.Should().Contain("Blob: a&lt;b&gt;.csv")
+            .And.Contain("data-copy-value=\"a&lt;b&gt;.csv\"")
+            .And.Contain("File ID: f2");
+    }
+
+    [TestMethod]
+    public void Build_ShouldNameTheOtherAcceptedFileByItsBlobName()
+    {
+        var period = Single(
+            [File("f1", "s1", blobName: "first.csv"), File("f2", "s1", blobName: "second.csv")],
+            [
+                Submitted("s1", "f1", "2026-01-01"), Submitted("s1", "f2", "2026-01-02"),
+                Decided("s1", "f2", "2026-01-03"), Decided("s1", "f1", "2026-01-04")
+            ]);
+
+        period.Notices.Should().ContainSingle().Which.Should().Contain("second.csv");
+    }
+
     private static Task<HttpResponseData> Run(FakePageSql<SubmissionsPage> sql, string? on = null) =>
         new SubmissionsPage(sql).Run(
             TestHttpRequestData.Get("/api/organisations/100123/submissions", on is null ? null : new Dictionary<string, string> { ["on"] = on }),
@@ -277,10 +300,12 @@ public class SubmissionsPageTests
     private static FileRow File(
         string fileId, string submissionId, bool registration = false, string sender = "100200", bool isOperator = true,
         string senderName = "Sender Ltd", string? scheme = null, string under = "100123", bool isOwn = true,
-        bool isSubsidiary = false, string? period = "January to June 2025", string? code = null, string? meaning = null) => new()
+        bool isSubsidiary = false, string? period = "January to June 2025", string? code = null, string? meaning = null,
+        string? blobName = null) => new()
     {
         FileName = fileId,
         FileId = fileId,
+        BlobName = blobName,
         SubmissionId = submissionId,
         IsRegistration = registration,
         ReportedUnder = under,

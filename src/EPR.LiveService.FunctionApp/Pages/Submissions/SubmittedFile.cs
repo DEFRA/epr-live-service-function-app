@@ -63,6 +63,11 @@ public sealed class SubmittedFile
     public IReadOnlyList<CodeViewModel> Codes { get; }
 
     public string FileId => _file.FileId!;
+    public string? BlobName => string.IsNullOrWhiteSpace(_file.BlobName) ? null : _file.BlobName.Trim();
+
+    /// <summary>The blob name, or the file ID if Synapse has no blob name.</summary>
+    public string Name => BlobName ?? $"file ID {FileId}";
+
     public string SubmissionId => _file.SubmissionId!;
     public bool IsRegistration => _file.IsRegistration;
     public string Period =>

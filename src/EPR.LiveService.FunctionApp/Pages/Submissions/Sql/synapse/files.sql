@@ -41,6 +41,7 @@ SELECT DISTINCT
   Files.JoinerDate,
   Files.LeaverDate,
   cfm.FileId,
+  cfm.BlobName,
   cfm.SubmissionId,
   COALESCE(s.SubmissionPeriod, cfm.SubmissionPeriod) AS SubmissionPeriod,
   COALESCE(s.OrganisationId, cfm.OrganisationId) AS SenderExternalId,
